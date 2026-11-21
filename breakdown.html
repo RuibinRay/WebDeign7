@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brand breakdown · Longhand</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wdth,wght,ROND@25..151,1..1000,0..100&family=Caveat:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&text=%E4%B8%80%E4%B8%89%E4%B8%9D%E4%BA%8C%E4%BA%94%E5%85%AB%E5%87%89%E5%8A%A0%E5%8D%A4%E5%8F%B6%E5%9B%9B%E5%9C%9F%E5%A4%A7%E5%AD%90%E5%AD%9C%E5%AE%9D%E5%AE%BD%E5%B9%B2%E6%8B%89%E6%8B%8C%E6%8B%8D%E6%9D%8F%E6%9F%BF%E6%A2%85%E6%AD%A3%E6%AF%9B%E6%B1%A4%E6%B2%B9%E6%B3%BC%E6%B5%86%E6%B8%85%E7%83%A7%E7%84%B6%E7%89%9B%E7%93%9C%E7%99%BD%E7%9A%AE%E7%BA%A2%E7%BB%86%E7%BB%BF%E7%BE%8A%E8%82%89%E8%8C%B6%E8%8F%8C%E8%8F%9C%E8%9B%8B%E8%A5%BF%E8%B1%86%E8%BE%A3%E9%85%B8%E9%9D%A2%E9%9F%AD%E9%B8%A1%E9%BB%84&display=swap">
+  <link rel="stylesheet" href="css/longhand.css">
+  <script src="js/motion.js"></script>
+</head>
+<body class="doc">
+  <header class="nav" data-nav data-on="light">
+    <a class="brand" href="index.html" aria-label="Longhand, home" data-wordmark></a>
+    <nav class="nav__links label" aria-label="Pages"><a href="index.html">The site</a><a href="shots.html">Shot sheet</a><a href="refs.html">Bowl references</a></nav>
+    <div class="nav__right"><button class="motion-btn label" type="button" data-motion-toggle aria-pressed="false">Reduce motion</button><button class="loc-chip" type="button" data-loc-open><i class="dot" data-loc-dot></i><span data-loc-name>Old Market</span></button><button class="order-btn" type="button" data-order-open>Order <b data-order-count hidden>0</b></button></div>
+  </header>
+
+  <main class="doc__wrap">
+    <div class="doc__head">
+      <p class="label">Behind the draft</p>
+      <h1 class="h1">Brand breakdown</h1>
+      <p class="lead">Longhand is a concept for a hand-pulled noodle shop that starts with one bench and is built to open more. This page explains the thinking: the idea, the name, what the site does as you scroll and why, how ordering follows a location, and what still has to be made.</p>
+      <div class="bd-marks" data-marks></div>
+    </div>
+
+    <section class="bd-sec">
+      <h2>The one idea</h2>
+      <div class="bd-cols">
+        <div><h3>One strand, counted.</h3><p>Hand-pulled noodles start as a single rope of dough. Every pull folds it in half, so the strands double: 1, 2, 4, 8, up to 256 after eight pulls. That count is the whole brand. It is the hero, the pricing logic (any width, same price), the menu option (choose your pull) and the reason to believe (“counted, not claimed”).</p></div>
+        <div><h3>The scroll is the pull.</h3><p>Scrolling is a stretching motion, so the page lets you do the cook’s job. The strand that writes the name is pulled straight, folded eight times and thrown across the screen as a curtain. Type, section seams and the page gauge all use the same behaviour: slack, then taut.</p></div>
+        <div><h3>The bench is the shop.</h3><p>Each shop is “a bench”, numbered in the order it opened. That gives a multi-location business a plain way to talk about itself (Bench 01, Bench 02) and gives the order system its unit: one order belongs to one bench.</p></div>
+      </div>
+    </section>
+
+    <section class="bd-sec">
+      <h2>The name</h2>
+      <div class="bd-cols">
+        <div><h3>Longhand</h3><p>Long, because noodles are, and because a long noodle is a wish for a long life. Hand, because nothing here is cut or extruded. Together, “longhand” means writing something out in full by hand instead of taking the shortcut, which is the kitchen’s position exactly.</p></div>
+        <div><h3>The wordmark is one noodle</h3><p>The logo is not a font. It is a single unbroken line of pen positions (<code>js/art.js</code>) drawn as a strand, so it can be written on load, pulled straight on scroll, and used at any weight. The looped L alone is the stamp, favicon and house mark.</p></div>
+        <div><h3>Checked</h3><p>A search on 2026-11-20 found no noodle shop or noodle brand using the name. That is a quick check, not a trademark search; do one before anything is printed.</p></div>
+      </div>
+    </section>
+
+    <section class="bd-sec">
+      <h2>The range</h2>
+      <p class="lead">Six bowls and five widths. The dishes are the Lanzhou beef-noodle tradition and its neighbours, kept pork-free and alcohol-free as that tradition is.</p>
+      <div class="bd-bowls" data-bd-bowls></div>
+      <div class="bd-scroll"><table class="bd-table" data-bd-pulls></table></div>
+    </section>
+
+    <section class="bd-sec">
+      <h2>Ordering by bench</h2>
+      <p class="lead">The brief asked for ordering that works by location, because more shops may open. The design answer is that the bench is chosen first and everything else follows it.</p>
+      <ol class="bd-list">
+        <li><b>One order, one bench.</b><span>The order remembers which bench it belongs to. The nav always shows it; the menu, prices, pickup time and delivery fee are read from that bench.</span></li>
+        <li><b>The picker appears only when there is a choice.</b><span>With one open shop, “Order” goes straight to the menu. With two or more, the first “Order” asks “Which bench?” once, then remembers.</span></li>
+        <li><b>Each bench can differ.</b><span>Hours, pickup and delivery, queue time, what it cannot make (Riverside has no wok, so no Cumin Lamb) and its own prices if needed. A bowl the bench does not make is shown, dimmed, with a way to change bench.</span></li>
+        <li><b>Changing bench never silently drops food.</b><span>Items the new bench cannot make stay in the order, marked, and the send button waits until they are fixed.</span></li>
+        <li><b>Shops that are not open yet are part of the map.</b><span>They show with their opening date and a “tell me when” field, so the site sells the next opening too.</span></li>
+        <li><b>Adding a shop is one object.</b><span>Add an entry to <code>LOCATIONS</code> in <code>js/data.js</code>. The picker, the map pin, the benches list, the footer and the order sheet all pick it up.</span></li>
+      </ol>
+    </section>
+
+    <section class="bd-sec">
+      <h2>Palette</h2>
+      <p class="lead">Every colour comes from the bowl. Cobalt on white is the porcelain; the rest are the five colours a bowl of Lanzhou noodles is judged by: clear broth, white radish, red chili oil, green herbs, yellow noodles.</p>
+      <div class="swatches" data-swatches></div>
+    </section>
+
+    <section class="bd-sec">
+      <h2>Type</h2>
+      <p class="lead">One typeface, Google Sans Flex with its terminals fully rounded, treated like the dough: the same stuff pulled to different widths. Headlines arrive squeezed and are pulled out; the strand counter gets wider with every pull.</p>
+      <div class="widths" data-widths></div>
+      <div class="bd-cols">
+        <div><h3>Ma Shan Zheng</h3><p class="cn" lang="zh-Hans" style="font-size:54px;line-height:1;color:var(--chili)">一清二白三红四绿五黄</p><p>Brushed characters for dish names and the five colours, loaded as a 54-character subset (<code>node tools/fonts.mjs</code> rebuilds it).</p></div>
+        <div><h3>Caveat</h3><p style="font-family:var(--f-hand);font-size:40px;line-height:1.05">2 × Clear Beef, thin</p><p>Only on the order ticket, which is written out in longhand.</p></div>
+      </div>
+    </section>
+
+    <section class="bd-sec">
+      <h2>What moves, and why</h2>
+      <ol class="bd-list">
+        <li><b>The strand writes the name.</b><span>On load, one line writes “Longhand”. It sets up the only idea the visitor needs: this is a single strand.</span></li>
+        <li><b>Scroll pulls it straight.</b><span>The word is pulled into a rope between two hands. The logo becoming the product is the bridge from brand to food.</span></li>
+        <li><b>Eight pulls.</b><span>Hands together, fold, hands apart, eight times. Every strand splits in two and thins; a tally in 正 strokes and a counter keep score: 1 to 256.</span></li>
+        <li><b>The curtain.</b><span>The 256 strands are thrown across the screen, hang like the split curtain in a noodle-shop doorway, and part to show the way in.</span></li>
+        <li><b>Headlines are pulled.</b><span>Each word starts at the narrowest width the typeface has and stretches to its place. Word boxes are locked first, so nothing re-wraps.</span></li>
+        <li><b>Seams of slack strands.</b><span>Between sections five strands hang loose and go taut as the seam travels up the screen.</span></li>
+        <li><b>The bench film.</b><span>A pinned film of the pull that scrolling scrubs forward and back, with a timeline and beat read-out. Until the film exists, two drawings stand in.</span></li>
+        <li><b>Six steps on one strand.</b><span>The process list hangs on a strand that fills as you read; the picture beside it changes with the step.</span></li>
+        <li><b>The bowl comes apart in 3D.</b><span>A real-time bowl lifts into its layers and lights one colour at a time, in the order of the saying, then the chopsticks lift the noodles.</span></li>
+        <li><b>Menu to bowl page.</b><span>The bowl you click flies into the next page’s viewer and its name into the title. The 3D bowl starts from above, like the picture, and tips up.</span></li>
+        <li><b>The gauge.</b><span>A strand down the right edge that is as long as the page you have read.</span></li>
+        <li><b>Settle and step.</b><span>When scrolling stops, a pinned scene eases to the nearest finished pull or the nearest colour of the bowl, so the page never rests half-way through a fold. Left and right arrows step between them.</span></li>
+        <li><b>Everything round turns.</b><span>The 3D bowl can be grabbed in the scroll scene and on every bowl page, with momentum and arrow keys; the bowls on the menu spin under the cursor like bowls on a table.</span></li>
+      </ol>
+      <p class="small">Full motion is the default on desktop, with a faint “Reduce motion” at the top right and in the footer. Phones follow the system setting. Reduced motion turns off smooth scrolling, the write-on, page morphs and loops; scroll-driven scenes still follow the scroll because the visitor drives them.</p>
+    </section>
+
+    <section class="bd-sec">
+      <h2>Pages and pieces</h2>
+      <div class="bd-scroll"><table class="bd-table">
+        <tr><th>Page</th><th>What it does</th></tr>
+        <tr><td><a href="index.html">index.html</a></td><td>The pull, the idea, the bench film, six steps, the ladle film, the bowl in 3D, the menu for the chosen bench, choose your pull, why us, benches and map.</td></tr>
+        <tr><td><a href="bowl.html?b=clear">bowl.html?b=…</a></td><td>One bowl: drag-to-turn 3D viewer (Turn, Top, Lift, Apart), width, chili oil, extras, quantity, add to order.</td></tr>
+        <tr><td>Bench picker, order sheet</td><td>On every page. Bench, pickup or delivery, time slot from that bench’s hours, lines with width and quantity, total, and a handwritten ticket. Front end only.</td></tr>
+        <tr><td><a href="shots.html">shots.html</a></td><td>Every prompt, model, aspect and reference, with copy buttons.</td></tr>
+        <tr><td><a href="refs.html">refs.html</a></td><td>Renders the 3D bowl to the two free reference images.</td></tr>
+      </table></div>
+    </section>
+
+    <section class="bd-sec">
+      <h2>Pictures and films</h2>
+      <div class="stats2" data-bd-stats></div>
+      <p class="lead" data-bd-made></p>
+      <ol class="bd-list">
+        <li><b>Free first.</b><span>Save the two bowl references from <a href="refs.html">refs.html</a>.</span></li>
+        <li><b>Stage 1.</b><span>The kitchen, the five raw widths, sides, and the first frame of the pull film. No reference needed.</span></li>
+        <li><b>Stage 2.</b><span>Every shot with the bowl, generated against the reference, and the last frame of each film.</span></li>
+        <li><b>Stage 3.</b><span>Two films between a first and a last frame: the pull (10 s) and the ladle (5 s), cut into frames that scrolling scrubs.</span></li>
+      </ol>
+    </section>
+
+    <section class="bd-sec">
+      <h2>Invented for the draft</h2>
+      <p class="lead">These are placeholders and must be replaced before this is a real shop.</p>
+      <div class="bd-cols">
+        <div><h3>Facts about the shop</h3><p>Bench names, addresses, phone numbers, opening hours, seat counts, queue times, delivery fee, the map.</p></div>
+        <div><h3>Numbers in the copy</h3><p>Twelve hours of broth, forty seconds in the pot, twelve seconds to pull, mixing at five, three minutes ticket to bowl, the free refill, “no freezers”.</p></div>
+        <div><h3>Pull counts</h3><p>Real benches differ. The mapping of four to eight pulls onto the five traditional widths is simplified so that the count can carry the brand.</p></div>
+        <div><h3>Prices and menu</h3><p>All prices, the six bowls as written, sides and drinks.</p></div>
+      </div>
+    </section>
+  </main>
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+
+  <script src="assets/img/ready.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/shots.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    (function () {
+      var D = window.LONGHAND, ART = window.LH_ART, S = window.LONGHAND_SHOTS, q = function (s) { return document.querySelector(s); };
+      q('[data-marks]').innerHTML = ART.wordmark({ weight: 15 }) + '<span class="m">' + ART.mark() + '</span><span class="m">' + ART.mark({ bg: '#F6F2E9', fg: '#2140C4' }) + '</span><span class="m">' + ART.mark({ bg: '#101737', fg: '#F0D48A' }) + '</span>';
+      q('[data-bd-bowls]').innerHTML = D.bowls.map(function (b) { return '<figure>' + ART.bowlTop(b, b.pull, { shadow: false }) + '<figcaption>' + b.no + ' · ' + b.name + ' <span class="cn" lang="zh-Hans">' + b.cn + '</span></figcaption></figure>'; }).join('');
+      q('[data-bd-pulls]').innerHTML = '<tr><th>Width</th><th>Pulls</th><th>Strands</th><th>Size</th><th>In the pot</th><th>What it is for</th></tr>' +
+        D.pulls.map(function (p) { return '<tr><td><b>' + p.name + '</b> <span class="cn" lang="zh-Hans">' + p.cn + '</span></td><td>' + p.n + '</td><td>' + p.strands + '</td><td>' + p.size + '</td><td>' + p.secs + ' s</td><td>' + p.note + '</td></tr>'; }).join('');
+      var sw = [['Cobalt', '#2140C4', 'The glaze. Hero, why us'], ['Deep', '#131F5E', 'Footer'], ['Night', '#0B1236', 'Films, 3D stage'], ['Flour', '#F6F2E9', 'Pages, photo backdrop'], ['Porcelain', '#FDFCF8', 'Cards, the ticket'], ['Ink', '#101737', 'Text'],
+        ['Wheat', '#F0D48A', 'Yellow: the noodle'], ['Chili', '#EE4318', 'Red: order buttons'], ['Broth', '#D9A441', 'Clear'], ['Herb', '#3F8F4F', 'Green: open now'], ['Radish', '#FFFFFF', 'White']];
+      q('[data-swatches]').innerHTML = sw.map(function (s) { return '<div class="swatch"><i style="background:' + s[1] + '"></i><b>' + s[0] + '</b><span>' + s[1] + ' · ' + s[2] + '</span></div>'; }).join('');
+      var ws = [[25, 900, 'Width 25: where every headline starts'], [50, 900, 'Width 50: headlines'], [72, 800, 'Width 72: sub-heads'], [100, 400, 'Width 100: reading text'], [132, 600, 'Width 132: labels'], [151, 900, 'Width 151: numbers']];
+      q('[data-widths]').innerHTML = ws.map(function (w) { return '<p style="font-stretch:' + w[0] + '%;font-weight:' + w[1] + '">One dough, eight pulls, 256 strands<small>' + w[2] + '</small></p>'; }).join('');
+      var READY = window.LONGHAND_READY || {}, imgs = (READY.img || []).length, films = Object.keys(READY.film || {}).length, made = imgs + films;
+      var cost = S.all.reduce(function (a, s) { return a + (s.kind === 'film' ? { 5: 18.75, 10: 37.5 }[s.params.duration] : { gpt_image_2_6: 2, soul_cinematic: 0.12 }[s.model]); }, 0);
+      q('[data-bd-stats]').innerHTML = '<span class="stat"><b>' + S.shots.length + '</b>images</span><span class="stat"><b>' + S.films.length + '</b>scroll films</span><span class="stat"><b>' + S.refs.length + '</b>free references</span><span class="stat"><b>≈' + Math.round(cost) + '</b>credits (2026-11-20 prices)</span><span class="stat"><b>' + made + '</b>of ' + S.all.length + ' made</span>';
+      q('[data-bd-made]').textContent = !made
+        ? 'Nothing has been generated yet. Every slot shows a drawing of the right thing on the shot’s own backdrop colour, so the site reads as finished now and swaps to photographs when they exist.'
+        : films < S.films.length
+          ? imgs + ' of ' + S.shots.length + ' pictures are generated and on the site. The ' + (S.films.length - films) + ' scroll film' + (S.films.length - films === 1 ? ' is' : 's are') + ' not made yet: until then each film section crossfades slowly from its first still to its last while you scroll.'
+          : 'Every picture and both films are generated and on the site.';
+    })();
+  </script>
+</body>
+</html>

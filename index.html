@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Longhand · Noodles pulled by hand, eight times, to order</title>
+  <meta name="description" content="Longhand is a hand-pulled noodle shop. One rope of dough, pulled eight times into 256 strands after you order. Choose your bench, your bowl and your width.">
+  <meta name="theme-color" content="#2140C4">
+  <meta property="og:title" content="Longhand · One dough. Eight pulls. 256 strands.">
+  <meta property="og:description" content="Hand-pulled noodles, pulled after you order. Pick a bench and order ahead.">
+  <meta property="og:image" content="assets/img/og.jpg">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wdth,wght,ROND@25..151,1..1000,0..100&family=Caveat:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&text=%E4%B8%80%E4%B8%89%E4%B8%9D%E4%BA%8C%E4%BA%94%E5%85%AB%E5%87%89%E5%8A%A0%E5%8D%A4%E5%8F%B6%E5%9B%9B%E5%9C%9F%E5%A4%A7%E5%AD%90%E5%AD%9C%E5%AE%9D%E5%AE%BD%E5%B9%B2%E6%8B%89%E6%8B%8C%E6%8B%8D%E6%9D%8F%E6%9F%BF%E6%A2%85%E6%AD%A3%E6%AF%9B%E6%B1%A4%E6%B2%B9%E6%B3%BC%E6%B5%86%E6%B8%85%E7%83%A7%E7%84%B6%E7%89%9B%E7%93%9C%E7%99%BD%E7%9A%AE%E7%BA%A2%E7%BB%86%E7%BB%BF%E7%BE%8A%E8%82%89%E8%8C%B6%E8%8F%8C%E8%8F%9C%E8%9B%8B%E8%A5%BF%E8%B1%86%E8%BE%A3%E9%85%B8%E9%9D%A2%E9%9F%AD%E9%B8%A1%E9%BB%84&display=swap">
+  <link rel="stylesheet" href="css/longhand.css">
+  <script src="js/motion.js"></script>
+</head>
+<body>
+  <a class="skip" href="#menu">Skip to the menu</a>
+
+  <header class="nav" data-nav data-on="dark">
+    <a class="brand" href="#top" aria-label="Longhand, back to the top" data-wordmark></a>
+    <nav class="nav__links label" aria-label="Sections">
+      <a href="#process">Process</a>
+      <a href="#bowl">The bowl</a>
+      <a href="#menu">Menu</a>
+      <a href="#why">Why us</a>
+      <a href="#benches">Benches</a>
+    </nav>
+    <div class="nav__right"><button class="motion-btn label" type="button" data-motion-toggle aria-pressed="false">Reduce motion</button>
+      <button class="loc-chip" type="button" data-loc-open aria-label="Change the bench you order from"><i class="dot" data-loc-dot></i><span data-loc-name>Old Market</span></button>
+      <button class="order-btn" type="button" data-order-open>Order <b data-order-count hidden>0</b></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. the pull: one strand writes the name, is pulled straight, then doubled eight times -->
+    <section class="pull" id="top" data-pull data-tone="dark" style="--len:620">
+      <div class="pull__stage">
+        <div class="pull__glow"></div>
+        <canvas class="pull__canvas" data-pull-canvas aria-hidden="true"></canvas>
+
+        <div class="chap chap--intro" data-in="0" data-out=".085">
+          <p class="label">Hand-pulled noodles <span>·</span> <span data-loc-line>Bench 01, Old Market</span></p>
+          <h1 class="h1 h1--hero"><span class="sr">Longhand. </span>Pulled by hand, eight times, after you order.</h1>
+          <p class="lead">Every bowl starts as one rope of dough. Scroll, and pull it yourself.</p>
+          <div class="chap__cta">
+            <button class="btn btn--chili" type="button" data-order-start>Order from <span data-loc-name>Old Market</span></button>
+            <a class="btn btn--ghost" href="#menu">See the menu</a>
+          </div>
+        </div>
+        <div class="chap" data-in=".15" data-out=".3">
+          <p class="label">Before the first pull</p>
+          <h2 class="h2">One rope of dough.</h2>
+          <p class="lead">Flour, water and salt, mixed at five this morning. Rested twice, oiled, and waiting on the bench for someone to order it.</p>
+        </div>
+        <div class="chap" data-in=".34" data-out=".76">
+          <p class="label">The pull</p>
+          <h2 class="h2">Every pull doubles it.</h2>
+          <p class="lead">Hands together, fold, hands apart. Two strands, then four, then eight. Half as thick every time.</p>
+        </div>
+        <div class="chap chap--center" data-in=".93" data-out="1">
+          <h2 class="h2">256 strands. Forty seconds in the pot.</h2>
+          <p class="lead">Then broth, and it is yours.</p>
+          <div class="chap__cta">
+            <button class="btn btn--chili" type="button" data-order-start>Order a bowl</button>
+            <a class="btn btn--ghost" href="#process">How it is made</a>
+          </div>
+        </div>
+
+        <div class="count" data-count aria-hidden="true">
+          <span data-count-tally></span>
+          <p class="label">Pull <b data-count-k>0</b> of 8</p>
+          <p class="count__n" data-count-n>1</p>
+          <p class="label" data-count-unit>strand</p>
+        </div>
+        <div class="pull__hud" aria-hidden="true">
+          <div class="chain" data-chain><i></i><span>1</span><span>2</span><span>4</span><span>8</span><span>16</span><span>32</span><span>64</span><span>128</span><span>256</span></div>
+        </div>
+        <p class="pull__hint label" data-hint aria-hidden="true">Scroll to pull</p>
+      </div>
+    </section>
+
+    <!-- 2. the idea -->
+    <section class="sec sec--flour idea" data-tone="light">
+      <div class="seam" data-seam></div>
+      <p class="label kicker">The idea</p>
+      <p class="say" data-pt>One dough. <b>Eight pulls.</b> 256 strands. <b>Forty seconds</b> in the pot. We do it again for every bowl.</p>
+      <div class="idea__row">
+        <p class="lead rv">Longhand is a noodle shop built around one bench. Nothing is cut and nothing is extruded. Tell us how wide you like your noodles and we stop pulling when we get there.</p>
+        <div class="idea__cn rv">
+          <span class="cn" lang="zh-Hans" aria-hidden="true">拉面</span>
+          <p class="label"><i lang="zh-Latn">lā miàn</i><br>pulled noodles</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. the bench: scroll film -->
+    <section class="film film--pull" id="process" data-film="pull" data-focus=".68" data-phone="fit" data-tone="dark" style="--len:230">
+      <div class="film__stage">
+        <figure class="slot slot--fill film__still" data-focus="64% 50%" data-shot="pull-start"></figure>
+        <figure class="slot slot--fill film__still film__still--end" data-focus="64% 50%" data-shot="pull-end"></figure>
+        <canvas class="film__canvas" aria-hidden="true"></canvas>
+        <div class="film__scrim"></div>
+
+        <div class="chap chap--intro" data-in="0" data-out=".3">
+          <p class="label">The bench</p>
+          <h2 class="h2">It faces the door.</h2>
+          <p class="lead">Every Longhand shop is built around one steel bench, set where you can watch it from the street.</p>
+        </div>
+        <div class="chap" data-in=".38" data-out=".66">
+          <h2 class="h2">Stretch. Fold. Twist.</h2>
+          <p class="lead">Arms wide, hands together, catch the loop, arms wide again. The twist is what keeps every strand the same.</p>
+        </div>
+        <div class="chap" data-in=".74" data-out="1">
+          <h2 class="h2">Twelve seconds, rope to pot.</h2>
+          <p class="lead">Nobody else gets this noodle. It did not exist when you walked in.</p>
+        </div>
+
+        <div class="film__hud" aria-hidden="true">
+          <div class="film__row"><span class="film__tag"></span><span class="film__beat"></span></div>
+          <div class="film__row"><span class="film__track"><span class="film__bar"><i></i></span><span class="film__ticks"></span></span><span class="film__tc">00:00.0</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. six steps -->
+    <section class="sec sec--flour steps" data-tone="light" id="steps">
+      <div class="steps__side">
+        <div><p class="label kicker">From flour to bowl</p><h2 class="h2" data-pt>Six steps. Two of them are waiting.</h2></div>
+        <div class="steps__pics rv-clip" data-step-pics></div>
+      </div>
+      <ol class="steps__list" data-steps></ol>
+    </section>
+
+    <!-- 5. the ladle (film), then the bowl taken apart in 3D -->
+    <section class="film film--ladle" data-film="ladle" data-focus=".68" data-tone="dark" style="--len:190">
+      <div class="film__stage">
+        <figure class="slot slot--fill film__still" data-focus="64% 50%" data-shot="ladle-start"></figure>
+        <figure class="slot slot--fill film__still film__still--end" data-focus="64% 50%" data-shot="ladle-end"></figure>
+        <canvas class="film__canvas" aria-hidden="true"></canvas>
+        <div class="film__scrim"></div>
+
+        <div class="chap chap--intro" data-in="0" data-out=".4">
+          <p class="label">The ladle</p>
+          <h2 class="h2">Broth first.</h2>
+          <p class="lead">Twelve hours of bones and shank, skimmed until it is clear. It goes over the noodles before anything else.</p>
+        </div>
+        <div class="chap" data-in=".5" data-out="1">
+          <h2 class="h2">Then four more colours.</h2>
+          <p class="lead">White, red, green, and the yellow that was already there. Keep going: we will take the bowl apart.</p>
+        </div>
+
+        <div class="film__hud" aria-hidden="true">
+          <div class="film__row"><span class="film__tag"></span><span class="film__beat"></span></div>
+          <div class="film__row"><span class="film__track"><span class="film__bar"><i></i></span><span class="film__ticks"></span></span><span class="film__tc">00:00.0</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="b3d" id="bowl" data-b3d data-tone="dark" style="--len:520" aria-label="The bowl, taken apart">
+      <div class="b3d__stage">
+        <div class="b3d__text">
+          <div><p class="label kicker">The bowl, taken apart</p><h2 class="h2">Five colours, or it goes back.</h2></div>
+          <ol class="b3d__steps" data-b3d-steps></ol>
+          <div class="b3d__dots" data-b3d-dots aria-hidden="true"></div>
+        </div>
+        <div class="b3d__view" data-b3d-view>
+          <div class="b3d__poster" data-b3d-poster></div>
+          <canvas data-b3d-canvas aria-label="The bowl in 3D. Drag it, or use the left and right arrow keys, to turn it."></canvas>
+          <div data-steam></div>
+        </div>
+        <div class="b3d__hud label" aria-hidden="true"><span data-b3d-n>The whole bowl</span><span>Scroll to take it apart</span></div>
+      </div>
+    </section>
+
+    <!-- 6. the menu, for the bench you are ordering from -->
+    <section class="sec sec--flour menu" data-tone="light" id="menu">
+      <div class="seam" data-seam></div>
+      <div class="sec__head sec__head--split">
+        <div><p class="label kicker">Menu</p><h2 class="h2" data-pt>Six bowls. One dough.</h2></div>
+        <div class="rv">
+          <p class="lead">What is on, what it costs and how long it takes all follow the bench you order from.</p>
+          <button class="loc-card" type="button" data-loc-open>
+            <b data-loc-full>Bench 01 · Old Market</b>
+            <span class="label"><i class="dot" data-loc-dot></i><span data-loc-status>Open now</span></span>
+            <em>Change bench</em>
+          </button>
+        </div>
+      </div>
+      <p class="label bowls__hint">Drag a bowl to spin it <span>·</span> open one to turn it in 3D</p>
+      <div class="bowls" data-bowls></div>
+
+      <div class="pulls" id="pulls">
+        <div class="pulls__head">
+          <p class="label kicker">Choose your pull</p>
+          <h3 class="h3">Same dough. We stop pulling when it is your width.</h3>
+          <p class="small">Every bowl comes with the width that suits it. Pick one here and it is used for each bowl you add from now on. No charge either way.</p>
+        </div>
+        <div class="pulls__grid" data-pulls role="radiogroup" aria-label="Noodle width for your order"></div>
+        <div class="pulls__detail" data-pull-detail role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="extras">
+        <div class="extras__col">
+          <div class="extras__head"><div><p class="label kicker">On the side</p><h3 class="h3">Small plates</h3></div><figure class="slot" data-shot="sides" data-bare data-sizes="150px"></figure></div>
+          <ul class="rows" data-sides></ul>
+        </div>
+        <div class="extras__col">
+          <div class="extras__head"><div><p class="label kicker">To drink</p><h3 class="h3">Tea, mostly</h3></div><figure class="slot" data-shot="tea" data-bare data-sizes="150px"></figure></div>
+          <ul class="rows" data-drinks></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. why us -->
+    <section class="sec sec--cobalt why" data-tone="dark" id="why">
+      <div class="seam" data-seam></div>
+      <div class="why__head">
+        <div><p class="label kicker">Why us</p><h2 class="h2" data-pt>Counted, not claimed.</h2></div>
+        <p class="lead rv">Anyone can write “handmade” on a window. These are the numbers we are happy to be held to.</p>
+      </div>
+      <div class="why__grid">
+        <div class="why__pics">
+          <div class="rv-clip"><figure class="slot" data-shot="clear-lift" data-sizes="(max-width: 1100px) 56vw, 30vw"></figure></div>
+          <div class="rv-clip"><figure class="slot" data-shot="jar" data-sizes="(max-width: 1100px) 36vw, 17vw"></figure></div>
+        </div>
+        <ol class="reasons" data-reasons></ol>
+      </div>
+    </section>
+
+    <!-- 8. benches: where you can order from -->
+    <section class="sec sec--flour benches" data-tone="light" id="benches">
+      <div class="seam" data-seam></div>
+      <div class="sec__head sec__head--split">
+        <div><p class="label kicker">Benches</p><h2 class="h2" data-pt>Order from the bench nearest you.</h2></div>
+        <p class="lead rv">Each shop pulls its own noodles, keeps its own hours and has its own queue. Pick one, and the menu, the prices and the pickup time follow it.</p>
+      </div>
+      <div class="benches__grid">
+        <div class="map rv" data-map></div>
+        <ul class="benches__list" data-benches></ul>
+      </div>
+    </section>
+
+    <!-- 9. closer -->
+    <section class="sec sec--chili closer" data-tone="light">
+      <div class="seam" data-seam></div>
+      <h2 class="h1" data-pt>Your noodle is still a rope of dough.</h2>
+      <p class="lead">It takes twelve seconds to fix that.</p>
+      <button class="btn btn--ink btn--lg" type="button" data-order-start>Start an order</button>
+      <span data-closer-art></span>
+    </section>
+  </main>
+
+  <footer class="foot" data-tone="dark">
+    <div class="foot__grid">
+      <div><p class="label foot__h">Bowls</p><ul data-foot-bowls></ul></div>
+      <div><p class="label foot__h">Longhand</p><ul>
+        <li><a href="#process">The process</a></li>
+        <li><a href="#bowl">The bowl</a></li>
+        <li><a href="#pulls">Choose your pull</a></li>
+        <li><a href="#why">Why us</a></li>
+      </ul></div>
+      <div><p class="label foot__h">Benches</p><ul data-foot-benches></ul></div>
+      <div><p class="label foot__h">Behind the draft</p><ul>
+        <li><a href="breakdown.html">Brand breakdown</a></li>
+        <li><a href="shots.html">Shot sheet</a></li>
+        <li><a href="refs.html">Bowl references</a></li>
+      </ul></div>
+    </div>
+    <div class="foot__word" data-wordmark="big" aria-hidden="true"></div>
+    <div class="foot__base">
+      <p class="foot__note">Longhand is a concept brand. Prices, addresses, phone numbers, opening hours, times and the free refill are placeholders written for this draft. Orders placed here are not sent anywhere and nothing is charged.</p>
+      <p>© <span data-year></span> Longhand <span>·</span> <button type="button" data-motion-toggle aria-pressed="false">Reduce motion</button></p>
+    </div>
+  </footer>
+
+  <div class="gauge" data-gauge aria-hidden="true"></div>
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+
+  <script src="assets/img/ready.js"></script>
+  <script src="assets/vendor/lenis.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/shots.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/film.js"></script>
+  <script src="js/pull.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

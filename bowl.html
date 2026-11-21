@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bowl · Longhand</title>
+  <meta name="description" content="A Longhand bowl: turn it, take it apart, choose how many times the noodles are pulled, and add it to your order.">
+  <meta name="theme-color" content="#F6F2E9">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wdth,wght,ROND@25..151,1..1000,0..100&family=Caveat:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&text=%E4%B8%80%E4%B8%89%E4%B8%9D%E4%BA%8C%E4%BA%94%E5%85%AB%E5%87%89%E5%8A%A0%E5%8D%A4%E5%8F%B6%E5%9B%9B%E5%9C%9F%E5%A4%A7%E5%AD%90%E5%AD%9C%E5%AE%9D%E5%AE%BD%E5%B9%B2%E6%8B%89%E6%8B%8C%E6%8B%8D%E6%9D%8F%E6%9F%BF%E6%A2%85%E6%AD%A3%E6%AF%9B%E6%B1%A4%E6%B2%B9%E6%B3%BC%E6%B5%86%E6%B8%85%E7%83%A7%E7%84%B6%E7%89%9B%E7%93%9C%E7%99%BD%E7%9A%AE%E7%BA%A2%E7%BB%86%E7%BB%BF%E7%BE%8A%E8%82%89%E8%8C%B6%E8%8F%8C%E8%8F%9C%E8%9B%8B%E8%A5%BF%E8%B1%86%E8%BE%A3%E9%85%B8%E9%9D%A2%E9%9F%AD%E9%B8%A1%E9%BB%84&display=swap">
+  <link rel="stylesheet" href="css/longhand.css">
+  <link rel="expect" href="#vt-ready" blocking="render">
+  <script src="js/motion.js"></script>
+</head>
+<body class="bp">
+  <a class="skip" href="#buy">Skip to the order options</a>
+
+  <header class="nav" data-nav data-on="light">
+    <a class="brand" href="index.html" aria-label="Longhand, home" data-wordmark></a>
+    <nav class="nav__links label" aria-label="Sections">
+      <a href="index.html#process">Process</a>
+      <a href="index.html#bowl">The bowl</a>
+      <a href="index.html#menu">Menu</a>
+      <a href="index.html#why">Why us</a>
+      <a href="index.html#benches">Benches</a>
+    </nav>
+    <div class="nav__right"><button class="motion-btn label" type="button" data-motion-toggle aria-pressed="false">Reduce motion</button>
+      <button class="loc-chip" type="button" data-loc-open aria-label="Change the bench you order from"><i class="dot" data-loc-dot></i><span data-loc-name>Old Market</span></button>
+      <button class="order-btn" type="button" data-order-open>Order <b data-order-count hidden>0</b></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="bp-hero" data-tone="light">
+      <div class="bp-hero__view">
+        <div class="view3d" data-view3d>
+          <div class="view3d__poster" data-poster></div>
+          <canvas data-canvas aria-label="The bowl in 3D. Drag to turn it."></canvas>
+          <p class="label view3d__hint" aria-hidden="true">Drag to turn</p>
+          <div class="view3d__btns" role="group" aria-label="View of the bowl" data-views>
+            <button type="button" data-view="turn" aria-pressed="true">Turn</button>
+            <button type="button" data-view="top" aria-pressed="false">Top</button>
+            <button type="button" data-view="lift" aria-pressed="false">Lift</button>
+            <button type="button" data-view="apart" aria-pressed="false">Apart</button>
+          </div>
+        </div>
+      </div>
+      <div class="buy" id="buy" data-buy></div>
+    </section>
+
+    <section class="bp-pull" data-tone="dark" data-pullinfo aria-live="polite"></section>
+
+    <section class="bp-pics" data-tone="light" data-pics></section>
+
+    <section class="bp-others" data-tone="light">
+      <p class="label kicker">The other five</p>
+      <h2 class="h3">Same dough, different bowl.</h2>
+      <div class="bp-others__grid" data-others></div>
+    </section>
+  </main>
+
+  <footer class="foot" data-tone="dark">
+    <div class="foot__grid">
+      <div><p class="label foot__h">Longhand</p><ul>
+        <li><a href="index.html#menu">Menu</a></li>
+        <li><a href="index.html#process">The process</a></li>
+        <li><a href="index.html#benches">Benches</a></li>
+      </ul></div>
+      <div><p class="label foot__h">Behind the draft</p><ul>
+        <li><a href="breakdown.html">Brand breakdown</a></li>
+        <li><a href="shots.html">Shot sheet</a></li>
+        <li><a href="refs.html">Bowl references</a></li>
+      </ul></div>
+    </div>
+    <div class="foot__base" style="margin-top:48px">
+      <p class="foot__note">Longhand is a concept brand. Prices, addresses, hours, times and the free refill are placeholders written for this draft. Orders placed here are not sent anywhere and nothing is charged.</p>
+      <p>© <span data-year></span> Longhand <span>·</span> <button type="button" data-motion-toggle aria-pressed="false">Reduce motion</button></p>
+    </div>
+  </footer>
+
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+
+  <script src="assets/img/ready.js"></script>
+  <script src="assets/vendor/lenis.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/shots.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/bowl-page.js"></script>
+  <script src="js/common.js"></script>
+  <i id="vt-ready" hidden></i>
+</body>
+</html>

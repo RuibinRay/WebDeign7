@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bowl references · Longhand</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wdth,wght,ROND@25..151,1..1000,0..100&family=Caveat:wght@500;700&display=swap">
+  <link rel="stylesheet" href="css/longhand.css">
+  <script src="js/motion.js"></script>
+  <style>
+    .refs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+    .refs figure { display: grid; gap: 10px; }
+    .refs figcaption { display: grid; gap: 4px; font-size: 15px; }
+    .refs figcaption b { font-stretch: 80%; font-weight: 800; font-size: 22px; }
+    .save { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+    .save p { font-size: 15px; }
+  </style>
+</head>
+<body class="doc">
+  <header class="nav" data-nav data-on="light">
+    <a class="brand" href="index.html" aria-label="Longhand, home" data-wordmark></a>
+    <nav class="nav__links label" aria-label="Pages"><a href="index.html">The site</a><a href="breakdown.html">Breakdown</a><a href="shots.html">Shot sheet</a></nav>
+    <div class="nav__right"><button class="motion-btn label" type="button" data-motion-toggle aria-pressed="false">Reduce motion</button><button class="loc-chip" type="button" data-loc-open><i class="dot" data-loc-dot></i><span data-loc-name>Old Market</span></button></div>
+  </header>
+
+  <main class="doc__wrap">
+    <div class="doc__head">
+      <p class="label">Behind the draft <span>·</span> free, not generated</p>
+      <h1 class="h1">Bowl references</h1>
+      <p class="lead">The Longhand bowl exists in exactly one place: the 3D model on this site, with its cobalt band of three strands. These two pictures are that model, rendered here in your browser. Every photo of a bowl is generated with one of them attached, so the porcelain in the photographs is the bowl on the site.</p>
+      <div class="save">
+        <button class="btn btn--chili btn--lg" type="button" data-save disabled>Save both references</button>
+        <p data-status role="status" aria-live="polite">Loading the 3D bowl…</p>
+      </div>
+      <p class="small">Saving writes <code>higgsfield/refs/bowl.png</code> and <code>higgsfield/refs/bowl-top.png</code> through the local preview server (<code>node tools/serve.mjs</code>). It costs nothing and only has to be done once, or again if the bowl is redesigned in <code>js/src/bowl3d.src.js</code>.</p>
+    </div>
+    <div class="refs" data-refs></div>
+  </main>
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+
+  <script src="assets/img/ready.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/shots.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/media.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/bowl3d.js"></script>
+  <script>
+    (function () {
+      var S = window.LONGHAND_SHOTS, D = window.LONGHAND, status = document.querySelector('[data-status]'), btn = document.querySelector('[data-save]');
+      var box = document.querySelector('[data-refs]'), SIZE = 1536, views = [];
+      box.innerHTML = S.refs.map(function (r) {
+        return '<figure><div class="refpic"><canvas data-ref="' + r.id + '" width="' + SIZE + '" height="' + SIZE + '"></canvas></div><figcaption><b>' + r.id + '.png</b><span>' + r.brief + '</span><span class="small">Used by: ' +
+          S.shots.filter(function (s) { return (s.refs || []).indexOf(r.file) > -1; }).map(function (s) { return s.id; }).join(', ') + '</span></figcaption></figure>';
+      }).join('');
+      if (!window.LH3D || !window.LH3D.supported()) { status.textContent = 'This browser has WebGL turned off, so the bowl cannot be rendered here.'; return; }
+      S.refs.forEach(function (r) {
+        var v = window.LH3D.create(document.querySelector('[data-ref="' + r.id + '"]'), {
+          bowl: D.byId.clear, only: ['bowl'], mode: 'viewer', still: true, view: r.view, snapshot: true, bg: '#F6F2E9', width: SIZE, height: SIZE, fill: 0.78, exposure: 1.0,
+        });
+        v.settle();
+        views.push({ ref: r, viewer: v });
+      });
+      status.textContent = 'Ready. Nothing is saved until you press the button.';
+      btn.disabled = false;
+      btn.addEventListener('click', function () {
+        btn.disabled = true;
+        status.textContent = 'Saving…';
+        Promise.all(views.map(function (x) {
+          return fetch(x.viewer.snapshot()).then(function (r) { return r.blob(); }).then(function (blob) {
+            return fetch('/__ref/' + x.ref.id, { method: 'POST', headers: { 'content-type': 'image/png' }, body: blob });
+          }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+        })).then(function (done) {
+          status.textContent = 'Saved: ' + done.map(function (d) { return d.saved + ' (' + Math.round(d.bytes / 1024) + ' KB)'; }).join(' and ') + '.';
+        }).catch(function () {
+          status.textContent = 'Could not save. Open this page from the local server (node tools/serve.mjs), not as a file.';
+        }).then(function () { btn.disabled = false; });
+      });
+      window.LH_REFS = views;
+    })();
+  </script>
+</body>
+</html>

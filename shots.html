@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shot sheet · Longhand</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wdth,wght,ROND@25..151,1..1000,0..100&family=Caveat:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&text=%E4%B8%80%E4%B8%89%E4%B8%9D%E4%BA%8C%E4%BA%94%E5%85%AB%E5%87%89%E5%8A%A0%E5%8D%A4%E5%8F%B6%E5%9B%9B%E5%9C%9F%E5%A4%A7%E5%AD%90%E5%AD%9C%E5%AE%9D%E5%AE%BD%E5%B9%B2%E6%8B%89%E6%8B%8C%E6%8B%8D%E6%9D%8F%E6%9F%BF%E6%A2%85%E6%AD%A3%E6%AF%9B%E6%B1%A4%E6%B2%B9%E6%B3%BC%E6%B5%86%E6%B8%85%E7%83%A7%E7%84%B6%E7%89%9B%E7%93%9C%E7%99%BD%E7%9A%AE%E7%BA%A2%E7%BB%86%E7%BB%BF%E7%BE%8A%E8%82%89%E8%8C%B6%E8%8F%8C%E8%8F%9C%E8%9B%8B%E8%A5%BF%E8%B1%86%E8%BE%A3%E9%85%B8%E9%9D%A2%E9%9F%AD%E9%B8%A1%E9%BB%84&display=swap">
+  <link rel="stylesheet" href="css/longhand.css">
+  <script src="js/motion.js"></script>
+</head>
+<body class="doc">
+  <header class="nav" data-nav data-on="light">
+    <a class="brand" href="index.html" aria-label="Longhand, home" data-wordmark></a>
+    <nav class="nav__links label" aria-label="Pages"><a href="index.html">The site</a><a href="breakdown.html">Breakdown</a><a href="refs.html">Bowl references</a></nav>
+    <div class="nav__right"><button class="motion-btn label" type="button" data-motion-toggle aria-pressed="false">Reduce motion</button><button class="loc-chip" type="button" data-loc-open><i class="dot" data-loc-dot></i><span data-loc-name>Old Market</span></button></div>
+  </header>
+
+  <main class="doc__wrap">
+    <div class="doc__head">
+      <p class="label">Behind the draft</p>
+      <h1 class="h1">Shot sheet</h1>
+      <p class="lead">Every picture and film the Longhand site needs. Nothing here has been generated. Each prompt carries the same look blocks word for word, and every shot that shows the bowl takes a render of the site’s own 3D bowl as its reference image.</p>
+      <div class="stats2" data-stats></div>
+      <div class="routes">
+        <div class="route">
+          <h2>Automatic (Higgsfield CLI)</h2>
+          <ol>
+            <li>Open <a href="refs.html">refs.html</a> and press <b>Save both references</b>. Free, and only needed once.</li>
+            <li><code>node higgsfield/generate.mjs</code> prints the plan, the price of every job and the balance. It spends nothing.</li>
+            <li><code>node higgsfield/generate.mjs --go</code> makes stage 1, then stage 2, then the films, then runs the optimiser.</li>
+            <li>One at a time or by group: <code>node higgsfield/generate.mjs clear-top --go</code> · <code>images --go</code> · <code>films --go</code>. Re-roll with <code>--force</code>.</li>
+          </ol>
+        </div>
+        <div class="route">
+          <h2>By hand (Higgsfield app)</h2>
+          <ol>
+            <li>Copy a prompt below. Use the model and aspect it shows, and attach the reference image it names.</li>
+            <li>Save the download as <code>higgsfield/renders/&lt;id&gt;.png</code> (films: <code>.mp4</code>).</li>
+            <li>Run <code>npm install</code> once, then <code>node higgsfield/optimize.mjs</code>, and reload the site.</li>
+          </ol>
+        </div>
+      </div>
+      <details class="look"><summary>The look bible (shared prompt blocks)</summary><dl data-look></dl></details>
+    </div>
+    <div>
+      <div class="filters" role="group" aria-label="Filter shots" data-filters style="margin-bottom:18px">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        <button type="button" data-f="0" aria-pressed="false">References</button>
+        <button type="button" data-f="1" aria-pressed="false">Stage 1</button>
+        <button type="button" data-f="2" aria-pressed="false">Stage 2</button>
+        <button type="button" data-f="3" aria-pressed="false">Films</button>
+        <button type="button" data-f="pending" aria-pressed="false">Not made yet</button>
+      </div>
+      <div class="shots" data-shots></div>
+    </div>
+  </main>
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+
+  <script src="assets/img/ready.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/shots.js"></script>
+  <script src="js/art.js"></script>
+  <script>
+    (function () {
+      var S = window.LONGHAND_SHOTS, R = window.LONGHAND_READY || {}, ready = {};
+      (R.img || []).forEach(function (id) { ready[id] = 1; });
+      Object.keys(R.film || {}).forEach(function (n) { ready['film-' + n] = 1; });
+      var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+      /* credits quoted on 2026-11-20; generate.mjs re-prices live before it spends */
+      var RATE = { gpt_image_2_6: 2, soul_cinematic: 0.12 }, FILM = { 5: 18.75, 10: 37.5 };
+      var priceOf = function (s) { return s.kind === 'film' ? FILM[s.params.duration] : RATE[s.model] || 0; };
+      var cost = S.all.reduce(function (a, s) { return a + priceOf(s); }, 0);
+      var made = S.all.filter(function (s) { return ready[s.id]; }).length;
+      document.querySelector('[data-stats]').innerHTML =
+        '<span class="stat"><b>' + S.shots.length + '</b>images</span>' +
+        '<span class="stat"><b>' + S.films.length + '</b>scroll films</span>' +
+        '<span class="stat"><b>' + S.refs.length + '</b>bowl references, free</span>' +
+        '<span class="stat"><b>' + made + '</b>made</span>' +
+        '<span class="stat"><b>≈' + Math.round(cost) + '</b>credits (2026-11-20 prices)</span>';
+      document.querySelector('[data-look]').innerHTML =
+        Object.keys(S.look).map(function (k) { return '<dt>' + k + '</dt><dd>' + esc(S.look[k]) + '</dd>'; }).join('') +
+        Object.keys(S.noodle).map(function (k) { return '<dt>NOODLE · ' + k + ' pulls</dt><dd>' + esc(S.noodle[k]) + '</dd>'; }).join('') +
+        Object.keys(S.dish).map(function (k) { return '<dt>BOWL · ' + k + '</dt><dd>' + esc(S.dish[k]) + '</dd>'; }).join('');
+
+      var refs = S.refs.map(function (r) {
+        return '<article class="shot" data-stage="0" data-ready="1" id="' + r.id + '"><div class="refpic"><img src="' + r.file + '" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'p\'),{className:\'small\',style:\'padding:16px\',textContent:\'Not saved yet. Open refs.html and press Save both references.\'}))"></div><div>' +
+          '<div class="shot__meta"><span class="shot__id">' + r.id + '</span><span class="tag tag--free">Rendered from the 3D bowl</span><span class="tag">0 credits</span></div>' +
+          '<p>' + esc(r.brief) + '</p>' +
+          '<p class="shot__file">Saved as <code>' + r.file + '</code> from <a href="refs.html">refs.html</a>. Every photo of the bowl is generated from it.</p></div></article>';
+      }).join('');
+      var shots = S.all.map(function (s) {
+        var p = s.params || {}, film = s.kind === 'film', ext = film ? 'mp4' : 'png';
+        return '<article class="shot" data-stage="' + s.stage + '" data-ready="' + (ready[s.id] ? 1 : 0) + '" id="' + s.id + '">' +
+          '<figure class="slot" data-shot="' + (film ? s.start : s.id) + '"></figure><div>' +
+          '<div class="shot__meta"><span class="shot__id">' + s.id + '</span>' +
+          '<span class="tag ' + (ready[s.id] ? 'tag--ready">Made' : 'tag--pending">Not made') + '</span>' +
+          '<span class="tag">' + (film ? 'Film' : 'Stage ' + s.stage) + '</span><span class="tag">' + s.model + '</span><span class="tag">' + s.aspect + '</span>' +
+          '<span class="tag">' + (film ? p.duration + ' s · ' + p.resolution : (p.resolution ? p.resolution + ' ' : '') + (p.quality || '')) + '</span>' +
+          '<span class="tag">' + priceOf(s) + ' cr</span></div>' +
+          '<p>' + esc(s.brief) + '</p>' +
+          '<p class="shot__used">Used on: ' + esc(s.used.join(' · ')) + '</p>' +
+          '<p class="shot__file">Save as <code>higgsfield/renders/' + s.id + '.' + ext + '</code>' +
+          (film ? ' · First frame <code>' + s.start + '</code>, last frame <code>' + s.end + '</code>' : '') +
+          (s.refs ? ' · Reference: ' + s.refs.map(function (r) { return '<code>' + r.split('/').slice(1).join('/') + '</code>'; }).join(' ') : '') + '</p>' +
+          '<pre>' + esc(s.prompt) + '</pre>' +
+          '<div class="shot__actions"><button class="btn btn--sm" type="button" data-copy="prompt">Copy prompt</button><button class="btn btn--sm btn--ghost" type="button" data-copy="file">Copy file name</button></div>' +
+          '</div></article>';
+      }).join('');
+      document.querySelector('[data-shots]').innerHTML = refs + shots;
+
+      document.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-copy]');
+        if (!b) return;
+        var s = S.byId[b.closest('.shot').id];
+        var text = b.getAttribute('data-copy') === 'prompt' ? s.prompt : s.id + (s.kind === 'film' ? '.mp4' : '.png');
+        (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () {
+          var t = b.textContent; b.textContent = 'Copied';
+          setTimeout(function () { b.textContent = t; }, 1400);
+        }).catch(function () { window.prompt('Copy:', text); });
+      });
+      var fb = document.querySelectorAll('[data-filters] button');
+      Array.prototype.forEach.call(fb, function (b) {
+        b.addEventListener('click', function () {
+          var f = b.getAttribute('data-f');
+          Array.prototype.forEach.call(fb, function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+          Array.prototype.forEach.call(document.querySelectorAll('.shot'), function (el) {
+            el.hidden = !(f === 'all' || el.getAttribute('data-stage') === f || (f === 'pending' && el.getAttribute('data-ready') === '0'));
+          });
+        });
+      });
+    })();
+  </script>
+  <script src="js/media.js"></script>
+  <script src="js/common.js"></script>
+</body>
+</html>

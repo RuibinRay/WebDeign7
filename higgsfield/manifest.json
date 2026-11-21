@@ -1,0 +1,532 @@
+{
+  "images": {
+    "mix": {
+      "status": "done",
+      "kind": "image",
+      "model": "soul_cinematic",
+      "params": {
+        "quality": "2k"
+      },
+      "aspect": "3:4",
+      "inputs": [],
+      "job_id": "2c9c0758-d3fb-4b49-8991-0b13f99170c8",
+      "file": "higgsfield/renders/mix.png",
+      "seconds": 16,
+      "at": "2026-11-21T00:59:45.885Z"
+    },
+    "bench": {
+      "status": "done",
+      "kind": "image",
+      "model": "soul_cinematic",
+      "params": {
+        "quality": "2k"
+      },
+      "aspect": "3:2",
+      "inputs": [],
+      "job_id": "dc138164-476f-4bab-a31e-a0268f30f678",
+      "file": "higgsfield/renders/bench.png",
+      "seconds": 17,
+      "at": "2026-11-21T01:00:18.548Z"
+    },
+    "shop": {
+      "status": "done",
+      "kind": "image",
+      "model": "soul_cinematic",
+      "params": {
+        "quality": "2k"
+      },
+      "aspect": "3:2",
+      "inputs": [],
+      "job_id": "da4e977b-45c6-467b-b6c6-50181698151a",
+      "file": "higgsfield/renders/shop.png",
+      "seconds": 17,
+      "at": "2026-11-21T01:00:18.841Z"
+    },
+    "rope": {
+      "status": "done",
+      "kind": "image",
+      "model": "soul_cinematic",
+      "params": {
+        "quality": "2k"
+      },
+      "aspect": "3:4",
+      "inputs": [],
+      "job_id": "95d97f2d-d885-4d39-b601-c787c0568d1c",
+      "file": "higgsfield/renders/rope.png",
+      "seconds": 17,
+      "at": "2026-11-21T01:00:19.207Z"
+    },
+    "boil": {
+      "status": "done",
+      "kind": "image",
+      "model": "soul_cinematic",
+      "params": {
+        "quality": "2k"
+      },
+      "aspect": "3:4",
+      "inputs": [],
+      "job_id": "78f829dc-0656-4e2f-ba80-1ed7de4ab662",
+      "file": "higgsfield/renders/boil.png",
+      "seconds": 18,
+      "at": "2026-11-21T01:08:15.220Z"
+    },
+    "counter": {
+      "status": "done",
+      "kind": "image",
+      "model": "soul_cinematic",
+      "params": {
+        "quality": "2k"
+      },
+      "aspect": "3:2",
+      "inputs": [],
+      "job_id": "7a81f50b-67ec-4353-aff6-1e04c92e73e4",
+      "file": "higgsfield/renders/counter.png",
+      "seconds": 17,
+      "at": "2026-11-21T01:00:35.699Z"
+    },
+    "five": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "3:2",
+      "inputs": [],
+      "job_id": "277a08ae-4a6d-4df7-b25e-68c680d11f26",
+      "file": "higgsfield/renders/five.png",
+      "seconds": 26,
+      "at": "2026-11-21T01:00:44.483Z"
+    },
+    "sides": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "3:2",
+      "inputs": [],
+      "job_id": "10b02562-4968-41fe-8705-ca6854da2918",
+      "file": "higgsfield/renders/sides.png",
+      "seconds": 32,
+      "at": "2026-11-21T01:00:51.532Z"
+    },
+    "tea": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "1:1",
+      "inputs": [],
+      "job_id": "67e8399b-b34f-4c0e-b777-1e62df3e8ff8",
+      "file": "higgsfield/renders/tea.png",
+      "seconds": 35,
+      "at": "2026-11-21T01:00:54.827Z"
+    },
+    "jar": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "3:4",
+      "inputs": [],
+      "job_id": "cf29972f-493c-45bd-9758-ce7ed29c34bd",
+      "file": "higgsfield/renders/jar.png",
+      "seconds": 29,
+      "at": "2026-11-21T01:01:05.155Z"
+    },
+    "pull-start": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "16:9",
+      "inputs": [],
+      "job_id": "a7c35980-a638-4f01-ab1f-d85145a2a83b",
+      "file": "higgsfield/renders/pull-start.png",
+      "seconds": 30,
+      "at": "2026-11-21T01:01:14.122Z"
+    },
+    "nest-4": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "1:1",
+      "inputs": [],
+      "job_id": "9e657c13-a521-4505-9f45-945983c033f3",
+      "file": "higgsfield/renders/nest-4.png",
+      "seconds": 39,
+      "at": "2026-11-21T01:01:30.201Z"
+    },
+    "nest-5": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "1:1",
+      "inputs": [],
+      "job_id": "d22d72f7-d43d-45df-86a7-3a0ebefa8733",
+      "file": "higgsfield/renders/nest-5.png",
+      "seconds": 39,
+      "at": "2026-11-21T01:01:33.594Z"
+    },
+    "nest-6": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "1:1",
+      "inputs": [],
+      "job_id": "5bcec90a-f1be-4ccc-9f67-96a7bb296c8a",
+      "file": "higgsfield/renders/nest-6.png",
+      "seconds": 38,
+      "at": "2026-11-21T01:01:43.588Z"
+    },
+    "nest-7": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "1:1",
+      "inputs": [],
+      "job_id": "42074dad-ee1b-4c9b-9806-188ef185a216",
+      "file": "higgsfield/renders/nest-7.png",
+      "seconds": 38,
+      "at": "2026-11-21T01:01:52.204Z"
+    },
+    "ladle-start": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "16:9",
+      "inputs": [
+        "bowl.png"
+      ],
+      "job_id": "33eb1194-5bb9-4a46-aea9-c10e50b4e393",
+      "file": "higgsfield/renders/ladle-start.png",
+      "seconds": 34,
+      "at": "2026-11-21T01:02:07.193Z"
+    },
+    "nest-8": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "1:1",
+      "inputs": [],
+      "job_id": "b484206b-b533-4784-9522-d781a619711b",
+      "file": "higgsfield/renders/nest-8.png",
+      "seconds": 39,
+      "at": "2026-11-21T01:02:08.962Z"
+    },
+    "clear-lift": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "4:5",
+      "inputs": [
+        "bowl.png"
+      ],
+      "job_id": "537f8821-1c05-426b-8ce9-294653392c8a",
+      "file": "higgsfield/renders/clear-lift.png",
+      "seconds": 43,
+      "at": "2026-11-21T01:02:51.665Z"
+    },
+    "braised-lift": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "4:5",
+      "inputs": [
+        "bowl.png"
+      ],
+      "job_id": "70730b6b-402d-4d1f-abbc-dfcdc592f812",
+      "file": "higgsfield/renders/braised-lift.png",
+      "seconds": 44,
+      "at": "2026-11-21T01:02:53.276Z"
+    },
+    "braised-top": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "1:1",
+      "inputs": [
+        "bowl-top.png"
+      ],
+      "job_id": "3e342e71-1bd9-47d2-949b-c1e01588bd9f",
+      "file": "higgsfield/renders/braised-top.png",
+      "seconds": 47,
+      "at": "2026-11-21T01:02:55.556Z"
+    },
+    "clear-top": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "1:1",
+      "inputs": [
+        "bowl-top.png"
+      ],
+      "job_id": "d0535b01-ac9c-455d-bc2c-1a5ea6490d58",
+      "file": "higgsfield/renders/clear-top.png",
+      "seconds": 49,
+      "at": "2026-11-21T01:02:57.654Z"
+    },
+    "dry-lift": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "4:5",
+      "inputs": [
+        "bowl.png"
+      ],
+      "job_id": "31850c08-bbc1-4f17-ae7f-232f243fff77",
+      "file": "higgsfield/renders/dry-lift.png",
+      "seconds": 38,
+      "at": "2026-11-21T01:03:31.507Z"
+    },
+    "lamb-lift": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "4:5",
+      "inputs": [
+        "bowl.png"
+      ],
+      "job_id": "5d527185-79ce-4e12-88c8-42c66bab4fc8",
+      "file": "higgsfield/renders/lamb-lift.png",
+      "seconds": 43,
+      "at": "2026-11-21T01:03:40.939Z"
+    },
+    "dry-top": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "1:1",
+      "inputs": [
+        "bowl-top.png"
+      ],
+      "job_id": "bac12617-f2c7-45f4-9031-34caaadf65b0",
+      "file": "higgsfield/renders/dry-top.png",
+      "seconds": 50,
+      "at": "2026-11-21T01:03:42.901Z"
+    },
+    "lamb-top": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "1:1",
+      "inputs": [
+        "bowl-top.png"
+      ],
+      "job_id": "ca2d836c-0166-4133-a5d5-0e86a194012a",
+      "file": "higgsfield/renders/lamb-top.png",
+      "seconds": 48,
+      "at": "2026-11-21T01:03:43.524Z"
+    },
+    "tomato-top": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "1:1",
+      "inputs": [
+        "bowl-top.png"
+      ],
+      "job_id": "a0b8f08b-e613-4443-a7d2-a857ec5e7f2b",
+      "file": "higgsfield/renders/tomato-top.png",
+      "seconds": 46,
+      "at": "2026-11-21T01:04:17.725Z"
+    },
+    "tomato-lift": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "4:5",
+      "inputs": [
+        "bowl.png"
+      ],
+      "job_id": "466c406f-a3df-4ccc-b2ba-bf7a8a0ab381",
+      "file": "higgsfield/renders/tomato-lift.png",
+      "seconds": 63,
+      "at": "2026-11-21T01:04:44.118Z"
+    },
+    "mushroom-top": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "1:1",
+      "inputs": [
+        "bowl-top.png"
+      ],
+      "job_id": "112869e2-731a-4e42-b199-568570f28dc5",
+      "file": "higgsfield/renders/mushroom-top.png",
+      "seconds": 61,
+      "at": "2026-11-21T01:04:44.171Z"
+    },
+    "mushroom-lift": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "4:5",
+      "inputs": [
+        "bowl.png"
+      ],
+      "job_id": "b3889b4c-9713-46bb-bd57-271c05965620",
+      "file": "higgsfield/renders/mushroom-lift.png",
+      "seconds": 61,
+      "at": "2026-11-21T01:04:44.324Z"
+    },
+    "ladle-end": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "16:9",
+      "inputs": [
+        "ladle-start.png",
+        "bowl.png"
+      ],
+      "job_id": "481083a0-0c3f-4d98-9d3c-6a4eeef1a7fd",
+      "file": "higgsfield/renders/ladle-end.png",
+      "seconds": 43,
+      "at": "2026-11-21T01:05:00.805Z"
+    },
+    "pull-end": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "16:9",
+      "inputs": [
+        "pull-start.png"
+      ],
+      "job_id": "abfb1405-1065-4b45-b4a0-c7a40de5d3fb",
+      "file": "higgsfield/renders/pull-end.png",
+      "seconds": 44,
+      "at": "2026-11-21T01:05:27.837Z"
+    },
+    "film-pull": {
+      "status": "done",
+      "kind": "film",
+      "model": "kling4_0",
+      "params": {
+        "mode": "image-to-video",
+        "duration": 10,
+        "resolution": "1080p"
+      },
+      "aspect": "16:9",
+      "inputs": [
+        "pull-start.png",
+        "pull-end.png"
+      ],
+      "job_id": "3f57d541-5bea-4ff5-a382-8b1e1c1a0633",
+      "file": "higgsfield/renders/film-pull.mp4",
+      "seconds": 299,
+      "at": "2026-11-21T01:25:03.608Z"
+    },
+    "film-ladle": {
+      "status": "done",
+      "kind": "film",
+      "model": "kling4_0",
+      "params": {
+        "mode": "image-to-video",
+        "duration": 5,
+        "resolution": "1080p"
+      },
+      "aspect": "16:9",
+      "inputs": [
+        "ladle-start.png",
+        "ladle-end.png"
+      ],
+      "job_id": "32609a49-fd2b-4cb8-8517-03e1879596fa",
+      "file": "higgsfield/renders/film-ladle.mp4",
+      "seconds": 301,
+      "at": "2026-11-21T01:25:06.308Z"
+    }
+  }
+}
