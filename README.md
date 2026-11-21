@@ -2,6 +2,8 @@
 
 A concept brand and website for a hand-pulled noodle shop. One rope of dough is pulled eight times into 256 strands after you order; the site lets the visitor do the pulling by scrolling. Ordering follows a location ("a bench"), because the shop is meant to open more than one.
 
+**Live at https://ruibinray.github.io/WebDeign7/** (repo `RuibinRay/WebDeign7`; every push to `main` redeploys through `.github/workflows/pages.yml`).
+
 Plain HTML, CSS and JS. No build step to view it. **Everything is generated (2026-11-20): 31 photographs and both scroll films, 107.09 credits in all.** Scrolling plays the films frame by frame.
 
 ```
