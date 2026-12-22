@@ -229,6 +229,28 @@
   }
   watch();
 
+  /* ───────── dough stretch ─────────
+     Scroll fast and the big headlines stretch along the scroll like a rope being pulled, then spring back. */
+  (function () {
+    var de = document.documentElement, v = 0, s = 0, last = window.scrollY, lt = performance.now(), raf = 0, dir = 1;
+    function loop() {
+      raf = 0;
+      var target = reduce() || testing ? 0 : Math.min(1, Math.abs(v) / 5200);
+      s += (target - s) * 0.2;
+      v *= 0.86;
+      if (s < 0.002 && Math.abs(v) < 8) { s = 0; v = 0; }
+      de.style.setProperty('--stretch', s.toFixed(4));
+      de.style.setProperty('--stretch-o', dir > 0 ? '0%' : '100%');
+      if (s || v) raf = requestAnimationFrame(loop);
+    }
+    onScroll(function (y) {
+      var now = performance.now(), dt = Math.max(8, now - lt), d = y - last;
+      if (Math.abs(d) > 0.5 && Math.abs(d) < window.innerHeight * 3) { v = v * 0.5 + (d / dt) * 500; dir = d > 0 ? 1 : -1; }
+      last = y; lt = now;
+      if (!raf && (v || s)) raf = requestAnimationFrame(loop);
+    });
+  })();
+
   /* ───────── seams: strands hung between two sections ─────────
      They hang slack when the seam comes into view and are pulled taut as it travels up the screen. */
   $$('[data-seam]').forEach(function (el) {

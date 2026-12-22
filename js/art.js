@@ -212,6 +212,10 @@
     if (soup && o.stage !== 'empty' && o.stage !== 'noodles') body += el('circle', { cx: cx, cy: cy, r: 152, fill: bowl.broth, opacity: 0.93 }) + el('circle', { cx: cx, cy: cy, r: 152, fill: 'none', stroke: '#fff', 'stroke-width': 3, opacity: 0.22 });
     if (o.stage !== 'empty') body += swirl(pull || bowl.pull, soup ? 120 : 128, seed, cx, cy);
     if (!o.stage) body += tops2d(bowl, seed + 5, cx, cy);
+    if (o.stage === 'empty' && o.mark) {
+      var ms = 64 / markL.h;
+      body += '<g transform="translate(' + f1(cx - markL.w * ms / 2 - 3) + ' ' + f1(cy - 32) + ') scale(' + ms.toFixed(3) + ')" fill="none" stroke="#1F3BB8" stroke-width="' + f1(7 / ms) + '" stroke-linecap="round" stroke-linejoin="round"><path d="' + markL.d + '"/></g>';
+    }
     return svg(400, 400, body, 'draw draw--bowl');
   }
   function nest(pull) { return svg(300, 300, swirl(pull, 126, 40 + pull, 150, 150), 'draw draw--nest'); }
@@ -287,6 +291,11 @@
     }
     return svg(600, 420, '<defs><pattern id="lh-brush-' + kind + '" width="6" height="420" patternUnits="userSpaceOnUse"><rect width="2" height="420" fill="#fff" opacity=".18"/></pattern></defs>' + body, 'draw draw--cover');
   }
+  function restArt() {
+    var R = rng(41), dust = '', i;
+    for (i = 0; i < 60; i++) dust += '<circle cx="' + f1(R() * 400) + '" cy="' + f1(R() * 400) + '" r="' + f1(1 + R() * 2.6) + '" fill="#fff" opacity="' + f1(0.3 + R() * 0.5) + '"/>';
+    return svg(400, 400, '<rect width="400" height="400" fill="#B9C0D0"/>' + dust + '<ellipse cx="206" cy="262" rx="132" ry="34" fill="#0A1030" opacity=".18"/><path d="M78 250c0-84 56-124 124-124s124 40 124 124c0 18-56 30-124 30S78 268 78 250z" fill="#EBCB78"/><path d="M118 170c22-26 60-34 96-26" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".45"/><path d="M190 132c40-10 96 6 128 52 14 22 16 48 12 70-46-30-96-38-150-22-6-34-2-72 10-100z" fill="#FBF8F0"/><path d="M214 150c34 2 68 22 86 54M206 180c34 0 70 16 92 44" fill="none" stroke="#D8D2C2" stroke-width="4" stroke-linecap="round"/>');
+  }
   function mixArt() {
     var R = rng(31), dust = '', i;
     for (i = 0; i < 70; i++) { var a = R() * TAU, r = 150 + R() * 46; dust += '<circle cx="' + f1(200 + Math.cos(a) * r) + '" cy="' + f1(200 + Math.sin(a) * r) + '" r="' + f1(1 + R() * 3) + '" fill="#fff" opacity=".7"/>'; }
@@ -351,7 +360,8 @@
   function poster(s) {
     var b = s.bowl && D.byId[s.bowl], inner;
     switch (s.art) {
-      case 'bowl': inner = bowlTop(b, s.pull, { stage: s.fill }); break;
+      case 'bowl': inner = bowlTop(b, s.pull, { stage: s.fill, mark: s.fill === 'empty' }); break;
+      case 'rest': inner = restArt(); break;
       case 'lift': inner = liftArt(b); break;
       case 'nest': inner = nest(s.pull); break;
       case 'hands': inner = handsArt(s.pulls); break;

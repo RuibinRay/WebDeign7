@@ -100,7 +100,7 @@
     D.steps.forEach(function (s) { if (shots.indexOf(s.shot) < 0) shots.push(s.shot); });
     pics.innerHTML = shots.map(function (id) { return '<figure class="slot" data-shot="' + id + '" data-free data-sizes="(max-width: 979px) 92vw, 36vw"></figure>'; }).join('');
     MEDIA.all(pics);
-    var items = $$('.step', list), figs = $$('.slot', pics), on = -1;
+    var items = $$('.step', list), figs = $$('.slot', pics), on = -1, shown = null;
     UI.onScroll(function () {
       var mid = root.innerHeight * 0.56, best = 0, r = list.getBoundingClientRect();
       items.forEach(function (li, i) { if (li.getBoundingClientRect().top < mid) best = i; });
@@ -108,7 +108,13 @@
       if (best === on) return;
       on = best;
       items.forEach(function (li, i) { li.classList.toggle('is-on', i === on); li.classList.toggle('is-done', i < on); });
-      figs.forEach(function (f) { f.classList.toggle('is-on', f.getAttribute('data-shot') === D.steps[on].shot); });
+      /* the next picture drops in over the last one */
+      var next = figs.filter(function (f) { return f.getAttribute('data-shot') === D.steps[on].shot; })[0];
+      if (next === shown) return;
+      figs.forEach(function (f) { f.classList.toggle('was-on', f === shown); });
+      if (shown) shown.classList.toggle('is-on', false);
+      if (next) next.classList.add('is-on');
+      shown = next;
     });
   })();
 
@@ -181,7 +187,7 @@
       var sold = D.soldAt(b.id, L), pull = D.pullByN[pref || b.pull], href = 'bowl.html?b=' + b.id;
       return '<article class="bowl' + (sold ? '' : ' is-out') + '" data-morph="' + b.id + '">' +
         '<a class="bowl__pic" href="' + href + '" tabindex="-1" aria-hidden="true"><span class="label bowl__no">No. ' + b.no + '</span>' + (b.tag ? '<span class="label bowl__tag">' + esc(b.tag) + '</span>' : '') +
-        '<figure class="slot" data-shot="' + b.id + '-top" data-bare data-free style="aspect-ratio:1" data-morph-part="pic" data-sizes="(max-width: 700px) 125vw, (max-width: 1100px) 62vw, 42vw"></figure></a>' +
+        '<figure class="slot" data-shot="' + b.id + '-top" data-bare data-free style="aspect-ratio:1" data-morph-part="pic" data-sizes="(max-width: 700px) 125vw, (max-width: 1100px) 62vw, 42vw"></figure>' + ART.steam(3) + '</a>' +
         '<div class="bowl__body"><h3 class="h3 bowl__name"><a href="' + href + '"><span data-morph-part="name">' + esc(b.name) + '</span></a> <span class="cn" lang="zh-Hans">' + b.cn + '</span></h3>' +
         '<p class="bowl__line">' + esc(b.line) + '</p><p class="bowl__text">' + esc(b.text) + '</p>' +
         '<p class="bowl__meta"><span class="chip">' + pull.name + ' · ' + pull.n + ' pulls</span><span class="chip">' + heatDots(b.heat) + D.heat[b.heat] + '</span>' + (b.veg ? '<span class="chip chip--veg">' + b.veg + '</span>' : '') + '</p>' +
@@ -199,7 +205,17 @@
     if (!el) return;
     var g = null, moved = false;
     var angle = function (slot, e) { var r = slot.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)); };
-    var set = function (slot, a) { slot._a = a; slot.style.transform = 'rotate(' + a.toFixed(4) + 'rad)'; };
+    var set = function (slot, a) { slot._a = a; slot.style.setProperty('--da', a.toFixed(4) + 'rad'); };
+    /* scrolling turns every bowl a little, the way a bowl turns as it is carried to the table */
+    UI.onScroll(function () {
+      var vh = root.innerHeight;
+      $$('.bowl__pic .slot', el).forEach(function (slot) {
+        var r = slot.getBoundingClientRect();
+        if (r.bottom < -100 || r.top > vh + 100) return;
+        var t = clamp(((r.top + r.height / 2) - vh / 2) / vh, -1, 1);
+        slot.style.setProperty('--sa', (UI.reduce() ? 0 : t * 38).toFixed(2) + 'deg');
+      });
+    });
     el.addEventListener('pointerdown', function (e) {
       var slot = e.target.closest && e.target.closest('.bowl__pic .slot');
       if (!slot || e.button > 0) return;
@@ -285,6 +301,23 @@
       return '<li class="reason rv"><p class="reason__n"><b>' + r.n + '</b><span class="label">' + esc(r.unit) + '</span></p><h3 class="h3">' + esc(r.title) + '</h3><p>' + esc(r.text) + '</p></li>';
     }).join('');
     UI.watch(el);
+    /* the numbers count up as they arrive; powers of two count by doubling, like the pulls */
+    var nums = $$('.reason__n b', el);
+    var count = function (b) {
+      var end = parseInt(b.textContent, 10), seq = [];
+      if (!(end > 1) || UI.reduce() || UI.testing) return;
+      if ((end & (end - 1)) === 0) for (var v = 1; v <= end; v *= 2) seq.push(v);
+      else for (var i = 0; i <= 9; i++) seq.push(Math.round(end * (1 - Math.pow(1 - i / 9, 2.2))));
+      var k = 0;
+      b.textContent = seq[0];
+      (function tick() { k++; if (k >= seq.length) { b.textContent = end; return; } b.textContent = seq[k]; setTimeout(tick, 70 + k * 12); })();
+    };
+    UI.onScroll(function () {
+      nums.forEach(function (b) {
+        if (b._done) return;
+        if (b.getBoundingClientRect().top < root.innerHeight * 0.86) { b._done = true; count(b); }
+      });
+    });
   })();
 
   /* ───────── 7. benches ───────── */
@@ -327,8 +360,6 @@
   if (fb) fb.innerHTML = D.bowls.map(function (b) { return '<li><a href="bowl.html?b=' + b.id + '">' + esc(b.name) + '</a></li>'; }).join('');
   var fl = $('[data-foot-benches]');
   if (fl) fl.innerHTML = D.locations.map(function (L) { return '<li><a href="#bench-' + L.id + '">' + L.no + ' · ' + esc(L.name) + '</a>' + (L.status === 'open' ? '' : ' <span style="opacity:.6">(' + esc(L.opens) + ')</span>') + '</li>'; }).join('');
-  var ca = $('[data-closer-art]');
-  if (ca) ca.outerHTML = ART.nest(4);
 
   paintMenu();
   paintBenches();

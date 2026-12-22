@@ -93,7 +93,7 @@
   var STEPS = [
     { id: 'mix', verb: 'Mix', time: '05:00', title: 'Flour, water, salt.', shot: 'mix',
       text: 'High-gluten wheat flour, cold water, salt, and a little alkaline water. That last one is what lets the dough stretch instead of tear.' },
-    { id: 'rest', verb: 'Rest', time: '05:20', title: 'Kneaded, then left alone.', shot: 'mix',
+    { id: 'rest', verb: 'Rest', time: '05:20', title: 'Kneaded, then left alone.', shot: 'rest',
       text: 'Twenty minutes of kneading, then the dough rests under a cloth. Twice. Nothing happens, which is the point: the gluten relaxes.' },
     { id: 'rope', verb: 'Rope', time: '07:00', title: 'Rolled into ropes and oiled.', shot: 'rope',
       text: 'Each rope is one portion. They wait on the bench in rows, glossy with oil so they do not skin over.' },

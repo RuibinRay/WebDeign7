@@ -527,6 +527,126 @@
       "file": "higgsfield/renders/film-ladle.mp4",
       "seconds": 301,
       "at": "2026-11-21T01:25:06.308Z"
+    },
+    "rest": {
+      "status": "done",
+      "kind": "image",
+      "model": "soul_cinematic",
+      "params": {
+        "quality": "2k"
+      },
+      "aspect": "3:4",
+      "inputs": [],
+      "job_id": "51b2c7ee-c3d0-4eb5-bed5-4ff05457a227",
+      "file": "higgsfield/renders/rest.png",
+      "seconds": 27,
+      "at": "2026-12-22T16:26:18.070Z"
+    },
+    "pot-start": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "16:9",
+      "inputs": [],
+      "job_id": "2dd200df-fca1-49fc-9832-c33d2ce2befc",
+      "file": "higgsfield/renders/pot-start.png",
+      "seconds": 42,
+      "at": "2026-12-22T16:26:32.964Z"
+    },
+    "last-end": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "16:9",
+      "inputs": [
+        "last-start.png",
+        "mark.png"
+      ],
+      "job_id": "5eff19e2-082a-4f3c-b19a-f1c47c8790ee",
+      "file": "higgsfield/renders/last-end.png",
+      "seconds": 50,
+      "at": "2026-12-22T16:28:39.691Z"
+    },
+    "last-start": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "16:9",
+      "inputs": [
+        "clear-top.png",
+        "bowl-top.png"
+      ],
+      "job_id": "eb59426a-3edf-4317-ae9c-a75c851b2516",
+      "file": "higgsfield/renders/last-start.png",
+      "seconds": 49,
+      "at": "2026-12-22T16:27:21.622Z"
+    },
+    "pot-end": {
+      "status": "done",
+      "kind": "image",
+      "model": "gpt_image_2_6",
+      "params": {
+        "resolution": "2k",
+        "quality": "high"
+      },
+      "aspect": "16:9",
+      "inputs": [
+        "pot-start.png"
+      ],
+      "job_id": "7283c05b-7b4b-4070-b1df-da95b6bb7be0",
+      "file": "higgsfield/renders/pot-end.png",
+      "seconds": 59,
+      "at": "2026-12-22T16:27:31.480Z"
+    },
+    "film-pot": {
+      "status": "done",
+      "kind": "film",
+      "model": "kling4_0",
+      "params": {
+        "mode": "image-to-video",
+        "duration": 5,
+        "resolution": "1080p"
+      },
+      "aspect": "16:9",
+      "inputs": [
+        "pot-start.png",
+        "pot-end.png"
+      ],
+      "job_id": "c68244d6-27b8-490a-a08f-f2df14c13723",
+      "file": "higgsfield/renders/film-pot.mp4",
+      "seconds": 203,
+      "at": "2026-12-22T16:32:15.500Z"
+    },
+    "film-last": {
+      "status": "done",
+      "kind": "film",
+      "model": "kling4_0",
+      "params": {
+        "mode": "image-to-video",
+        "duration": 5,
+        "resolution": "1080p"
+      },
+      "aspect": "16:9",
+      "inputs": [
+        "last-start.png",
+        "last-end.png"
+      ],
+      "job_id": "e3deb7bf-b764-4ecc-a274-b7636d265805",
+      "file": "higgsfield/renders/film-last.mp4",
+      "seconds": 205,
+      "at": "2026-12-22T16:32:17.665Z"
     }
   }
 }

@@ -33,6 +33,8 @@
     var bar = sec.querySelector('.film__bar i');
     var tc = sec.querySelector('.film__tc');
     var beat = sec.querySelector('.film__beat');
+    /* data-clock="40": a clock that counts real cooking seconds while the film plays */
+    var clockN = sec.querySelector('[data-clock-n]'), clockFill = sec.querySelector('.clock__fill'), clockMax = parseFloat(sec.dataset.clock || '0');
     var focus = parseFloat(sec.dataset.focus || '0.5');
     var dur = meta ? meta.params.duration : 10;
     var have = FILMS[name];
@@ -40,6 +42,7 @@
     /* data-phone="fit": the action spans the whole wide frame (two hands far apart), so a portrait crop would
        lose it. On phones such a film is drawn full width in the upper part of the screen, above the copy. */
     var fitPhone = phone && sec.dataset.phone === 'fit';
+    var fitZoom = parseFloat(sec.dataset.fitZoom || '1.08'), fitX = sec.dataset.fitX ? parseFloat(sec.dataset.fitX) : null;
     var set = have ? (phone && have.m && !fitPhone ? 'm' : 'd') : null;
     var filmBg = getComputedStyle(sec).backgroundColor;
     var count = have ? have[set] : 0;
@@ -99,10 +102,11 @@
       if (i < 0 || (i === shown && !force)) return;
       var im = imgs[i];
       if (fitPhone) {
-        var fw = W * 1.08, fh = im.naturalHeight * (fw / im.naturalWidth), fy = Math.round(H * 0.42 - fh / 2);
+        /* data-fit-zoom / data-fit-x: how wide to draw the frame and which point of it (0–1 across) to centre */
+        var fw = W * fitZoom, fh = im.naturalHeight * (fw / im.naturalWidth), fy = Math.round(H * 0.42 - fh / 2);
         ctx.fillStyle = filmBg;
         ctx.fillRect(0, 0, W, H);
-        ctx.drawImage(im, (W - fw) * 0.55, fy, fw, fh);
+        ctx.drawImage(im, fitX == null ? (W - fw) * 0.55 : W / 2 - fw * fitX, fy, fw, fh);
         /* soften the frame's top and bottom edges into the section colour */
         var fade = function (y0, y1) { var g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, filmBg.replace('rgb(', 'rgba(').replace(')', ', 0)')); g.addColorStop(1, filmBg); ctx.fillStyle = g; ctx.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0)); };
         fade(fy + fh * 0.78, fy + fh + 1);
@@ -152,6 +156,12 @@
         if (c.classList.contains('is-live') !== live) { c.classList.toggle('is-live', live); c.inert = !live; }
       });
       if (bar) bar.style.transform = 'scaleX(' + q.toFixed(4) + ')';
+      if (clockN) {
+        var secs = String(Math.min(clockMax, Math.floor(q * clockMax + 0.0001)));
+        if (clockN.textContent !== secs) clockN.textContent = secs;
+        if (clockFill) clockFill.style.strokeDashoffset = (1 - q).toFixed(4);
+        sec.classList.toggle('is-done', q > 0.985);
+      }
       if (tc) tc.textContent = '00:' + pad(q * dur) + ' / 00:' + pad(dur);
       if (beat && meta) {
         var cur = meta.beats[0];

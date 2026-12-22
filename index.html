@@ -135,7 +135,37 @@
       <ol class="steps__list" data-steps></ol>
     </section>
 
-    <!-- 5. the ladle (film), then the bowl taken apart in 3D -->
+    <!-- 5. forty seconds in the pot (film, with the cook's clock) -->
+    <section class="film film--pot" data-film="pot" data-focus=".68" data-phone="fit" data-fit-zoom="1.6" data-fit-x=".63" data-clock="40" data-tone="dark" style="--len:210">
+      <div class="film__stage">
+        <figure class="slot slot--fill film__still" data-focus="64% 50%" data-shot="pot-start"></figure>
+        <figure class="slot slot--fill film__still film__still--end" data-focus="64% 50%" data-shot="pot-end"></figure>
+        <canvas class="film__canvas" aria-hidden="true"></canvas>
+        <div class="film__scrim"></div>
+
+        <div class="chap chap--intro" data-in="0" data-out=".44">
+          <p class="label">The pot</p>
+          <h2 class="h2">Forty seconds.</h2>
+          <p class="lead">A thin noodle cooks in less time than it takes to read this. The cook counts it out loud.</p>
+        </div>
+        <div class="chap" data-in=".54" data-out="1">
+          <h2 class="h2">Out before it softens.</h2>
+          <p class="lead">Five seconds late and the strand goes slack. That is why nobody pulls your noodle until you order it.</p>
+        </div>
+
+        <div class="clock" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><circle class="clock__track" cx="60" cy="60" r="52"/><circle class="clock__fill" cx="60" cy="60" r="52" pathLength="1"/></svg>
+          <span class="clock__n" data-clock-n>0</span><span class="label clock__u">seconds in the pot</span>
+        </div>
+
+        <div class="film__hud" aria-hidden="true">
+          <div class="film__row"><span class="film__tag"></span><span class="film__beat"></span></div>
+          <div class="film__row"><span class="film__track"><span class="film__bar"><i></i></span><span class="film__ticks"></span></span><span class="film__tc">00:00.0</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. the ladle (film), then the bowl taken apart in 3D -->
     <section class="film film--ladle" data-film="ladle" data-focus=".68" data-tone="dark" style="--len:190">
       <div class="film__stage">
         <figure class="slot slot--fill film__still" data-focus="64% 50%" data-shot="ladle-start"></figure>
@@ -244,13 +274,31 @@
       </div>
     </section>
 
-    <!-- 9. closer -->
-    <section class="sec sec--chili closer" data-tone="light">
+    <!-- 10. closer: the last bowl, emptied by scrolling, with the mark on its bottom -->
+    <section class="film film--last" data-film="last" data-focus=".15" data-phone="fit" data-fit-zoom="1.9" data-fit-x=".665" data-tone="light" style="--len:200">
       <div class="seam" data-seam></div>
-      <h2 class="h1" data-pt>Your noodle is still a rope of dough.</h2>
-      <p class="lead">It takes twelve seconds to fix that.</p>
-      <button class="btn btn--ink btn--lg" type="button" data-order-start>Start an order</button>
-      <span data-closer-art></span>
+      <div class="film__stage">
+        <figure class="slot slot--fill film__still" data-focus="15% 50%" data-shot="last-start"></figure>
+        <figure class="slot slot--fill film__still film__still--end" data-focus="15% 50%" data-shot="last-end"></figure>
+        <canvas class="film__canvas" aria-hidden="true"></canvas>
+        <div class="film__scrim"></div>
+
+        <div class="chap chap--intro" data-in="0" data-out=".46">
+          <p class="label">The last strand</p>
+          <h2 class="h2">Eat it while it is tight.</h2>
+          <p class="lead">A pulled noodle is best in the first ten minutes. We will not judge the slurping.</p>
+        </div>
+        <div class="chap chap--end" data-in=".62" data-out="1">
+          <h2 class="h1">Your next noodle is still a rope of dough.</h2>
+          <p class="lead">It takes twelve seconds to fix that.</p>
+          <button class="btn btn--ink btn--lg" type="button" data-order-start>Start an order</button>
+        </div>
+
+        <div class="film__hud" aria-hidden="true">
+          <div class="film__row"><span class="film__tag"></span><span class="film__beat"></span></div>
+          <div class="film__row"><span class="film__track"><span class="film__bar"><i></i></span><span class="film__ticks"></span></span><span class="film__tc">00:00.0</span></div>
+        </div>
+      </div>
     </section>
   </main>
 

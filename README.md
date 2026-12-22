@@ -4,7 +4,7 @@ A concept brand and website for a hand-pulled noodle shop. One rope of dough is 
 
 **Live at https://ruibinray.github.io/WebDeign7/** (repo `RuibinRay/WebDeign7`; every push to `main` redeploys through `.github/workflows/pages.yml`).
 
-Plain HTML, CSS and JS. No build step to view it. **Everything is generated (2026-11-20): 31 photographs and both scroll films, 107.09 credits in all.** Scrolling plays the films frame by frame.
+Plain HTML, CSS and JS. No build step to view it. **Everything is generated: 36 photographs and four scroll films, 152.71 credits in all** (v1 on 2026-11-20, the v2 scroll pass on 2026-12-22). Scrolling plays the films frame by frame.
 
 ```
 node tools/serve.mjs          → http://localhost:4185/
@@ -29,13 +29,15 @@ Every pull doubles the strands: 1, 2, 4 … 256. That count is the hero, the men
 3. **The curtain**: the 256 strands are thrown across the screen like a noodle-shop door curtain, then part.
 4. **Pulled headlines**: every word arrives at the narrowest width the typeface has and stretches into place.
 5. **Slack seams**: strands hang loose between sections and go taut as you scroll past.
-6. **Two scroll films** (the pull, the ladle) that scrolling scrubs, with a timeline and beat read-out.
-7. **Six steps on one strand** that fills as you read.
+6. **Four scroll films** that scrolling scrubs, with a timeline and beat read-out: the pull, **forty seconds in the pot** (with a clock that counts the real cooking seconds and turns red at 40), the ladle, and **the last bowl** (the closer: the bowl is eaten from above until the Longhand mark painted on its bottom shows, then the order button).
+7. **Six steps on one strand** that fills as you read; each step's picture drops in over the last one with a slow push-in.
 8. **The bowl taken apart in 3D**, one of the five colours at a time, ending with chopsticks lifting the noodles.
 9. **Menu → bowl page morph**, and a 3D viewer you can drag (Turn, Top, Lift, Apart). Changing the pull rebuilds the noodles.
 10. **The gauge**: a strand down the page edge as long as what you have read.
 11. **Settle and step**: shortly after scrolling stops, a pinned scene eases to its nearest resting state (a finished pull, one colour of the bowl). Left and right arrow keys step from rest to rest.
-12. **Everything round can be turned**: the 3D bowl is grabbable in the scroll scene and on the bowl pages (drag, momentum, arrow keys), and the bowls on the menu spin under the cursor.
+12. **Everything round can be turned**: the 3D bowl is grabbable in the scroll scene and on the bowl pages (drag, momentum, arrow keys), and the bowls on the menu spin under the cursor. Scrolling turns them too (`--sa`, added to the drag angle `--da`), and steam rises off each one.
+13. **Dough stretch**: scroll fast and the big headlines stretch along the scroll, then spring back (`--stretch` from scroll speed, in `common.js`).
+14. **Counted numbers**: the why-us numbers count up as they arrive; powers of two count by doubling.
 
 Desktop gets full motion by default, with a faint “Reduce motion” at the top right (and in the footer) that remembers the choice. Phones follow the system setting.
 
@@ -78,7 +80,9 @@ The picker, map pin, benches list, footer and order sheet pick it up. Not built 
 
 On 2026-11-20 the 31 pictures were generated: 30 on the first try, plus one re-roll (`boil` came back with a readable sign; the first version is kept as `boil_v1.png`). About 50.8 credits. Originals are in `higgsfield/renders/`, the job ids in `higgsfield/manifest.json`. Review a batch with `node tools/contact-sheet.mjs [id-prefix …]`.
 
-The two films followed the same evening for 56.25 credits (Kling 4.0 between each film's first and last frame, about 5 minutes each). The pull film is 121 frames, the ladle 61, cut at 12 a second by `optimize.mjs` into a desktop set and a portrait set. On phones the pull film is drawn full width above the copy instead of cropped (`data-phone="fit"` in `js/film.js`), because its two hands sit at opposite edges of the frame.
+The two films followed the same evening for 56.25 credits (Kling 4.0 between each film's first and last frame, about 5 minutes each). The pull film is 121 frames, the ladle 61, cut at 12 a second by `optimize.mjs` into a desktop set and a portrait set. On phones the pull film is drawn full width above the copy instead of cropped (`data-phone="fit"` in `js/film.js`), because its two hands sit at opposite edges of the frame. The last-bowl film does the same, so the whole bowl stays in view.
+
+The empty bowl in the last film takes `higgsfield/refs/mark.png` as a reference (the looped L, rendered for free by `node tools/mark-ref.mjs`), so the mark on its bottom is the site's own mark.
 
 Prices as quoted by `node higgsfield/generate.mjs` (which spends nothing):
 
@@ -88,7 +92,9 @@ Prices as quoted by `node higgsfield/generate.mjs` (which spends nothing):
 | Food, noodles, bowls, film frames | 25 | `gpt_image_2_6` 2k high | 50.00 · made |
 | The pull film, 10 s | 1 | `kling4_0` 1080p | 37.50 · made |
 | The ladle film, 5 s | 1 | `kling4_0` 1080p | 18.75 · made |
-| **Total** | **33** | | **≈ 107** |
+| v2: rest step, pot and last-bowl frames | 5 | `soul_cinematic` + `gpt_image_2_6` | 8.12 · made |
+| v2: the pot film and the last-bowl film, 5 s each | 2 | `kling4_0` 1080p | 37.50 · made |
+| **Total** | **40** | | **152.71** |
 
 ```
 node higgsfield/generate.mjs                 the plan and the price. Spends nothing

@@ -76,7 +76,8 @@
     { id: 'lamb', name: 'Cumin Lamb', pull: 4 }, { id: 'tomato', name: 'Tomato & Egg', pull: 5 }, { id: 'mushroom', name: 'Mushroom Clear', pull: 8 },
   ];
   var dish = function (b) { return DISH[b.id].replace('{n}', NOODLE[b.pull]); };
-  var REF = 'higgsfield/refs/bowl.png', REF_TOP = 'higgsfield/refs/bowl-top.png';
+  var REF = 'higgsfield/refs/bowl.png', REF_TOP = 'higgsfield/refs/bowl-top.png', REF_MARK = 'higgsfield/refs/mark.png';
+  var CHILI = '#EE4318';
   var FLOUR = '#F6F2E9', COBALT = '#2140C4', STEEL = '#B9C0D0';
 
   var gpt = function (o, quality) { o.model = 'gpt_image_2_6'; o.params = { resolution: '2k', quality: quality || 'high' }; return o; };
@@ -246,6 +247,58 @@
     })
   );
 
+  /* ───────────── v2 (2026-12-22): the rest step, the pot film's frames, the last bowl's frames ───────────── */
+  shots.push(
+    soul({
+      id: 'rest', stage: 1, aspect: '3:4', art: 'rest', bg: STEEL,
+      used: ['Home: process, step 2'],
+      alt: 'A ball of dough resting under a white cloth on the steel bench.',
+      brief: 'Step 2: one smooth ball of kneaded dough on the floured bench, a white cotton cloth half pulled back over it.',
+      prompt: KITCHEN + ' Seen from above at an angle: one large smooth ball of kneaded pale yellow wheat dough on the floured steel bench, ' +
+        'glossy and soft, a plain white cotton cloth folded half back off it. A light scatter of flour around it. No people. ' +
+        'Keep the window out of the frame: only the bench and white tiles. No signs, posters or painted glass. ' + NEG,
+    }),
+    gpt({
+      id: 'pot-start', stage: 1, aspect: '16:9', art: 'pot', bg: '#0B1236',
+      used: ['Home: first frame of the pot film'],
+      alt: 'Hands hold a skein of fresh noodles over a pot at a rolling boil.',
+      brief: 'First frame: a steel pot at a rolling boil on the right, the cook’s hands holding a skein of fresh thin noodles just above the water. Left 40% dark.',
+      prompt: CINE + ' A dark noodle kitchen, deep navy-black background (#0B1236), one hard warm key light from above and behind, white steam glowing in it. ' +
+        'A large stainless-steel pot of water at a rolling boil stands in the right half of the frame, seen from a three-quarter angle above. ' + HANDS +
+        ' The two hands hold a skein of freshly pulled ' + NOODLE[7] + ' stretched between them just above the boiling water, the strands about to drop in. ' +
+        'The left 40% of the frame is empty dark background. ' + NEG,
+    }),
+    gpt({
+      id: 'pot-end', stage: 2, aspect: '16:9', art: 'pot', bg: '#0B1236', refs: ['higgsfield/renders/pot-start.png'],
+      used: ['Home: last frame of the pot film'],
+      alt: 'A wire strainer lifts a nest of cooked noodles out of the boiling pot.',
+      brief: 'Last frame: same pot, same framing, forty seconds later: a bamboo-handled wire strainer lifts a dripping nest of cooked noodles out of the water.',
+      prompt: 'The same kitchen, the same pot in the same position and the same camera angle and light as the reference image, forty seconds later. ' +
+        'The hands are gone. A wide wire-mesh strainer with a long bamboo handle, entering from the upper right, lifts a nest of cooked, glossy ' + NOODLE[7] +
+        ' out of the boiling water, water streaming off it, thick steam rising. The left 40% of the frame is still empty dark background. ' + NEG,
+    }),
+    gpt({
+      id: 'last-start', stage: 2, aspect: '16:9', art: 'bowl', bowl: 'clear', pull: 7, bg: CHILI, refs: ['higgsfield/renders/clear-top.png', REF_TOP],
+      used: ['Home: first frame of the last-bowl film (closer)'],
+      alt: 'A full bowl of Clear Beef from above on a chili-red table.',
+      brief: 'First frame: the full Clear Beef bowl from straight above, in the right half of the frame, on a flat chili-red surface. Left half empty red.',
+      prompt: TOP.replace('a seamless matte warm-white tabletop the colour of flour (#F6F2E9)', 'a seamless matte tabletop in one flat chili red (#EE4318)') + ' ' + BOWL +
+        ' The bowl is exactly the bowl of noodles in the first reference image, with the same toppings in the same places. Seen from straight above, it sits in the right half of the frame, ' +
+        'centred at 68% of the width, and fills about 80% of the frame height. A pair of plain dark wooden chopsticks rests across the right of the rim. ' +
+        'The left half of the frame is empty red surface. It holds: ' + dish(BOWLS[0]) + '. ' + NEG,
+    }),
+    gpt({
+      id: 'last-end', stage: 3, aspect: '16:9', art: 'bowl', bowl: 'clear', pull: 7, fill: 'empty', bg: CHILI, refs: ['higgsfield/renders/last-start.png', REF_MARK],
+      used: ['Home: last frame of the last-bowl film (closer)'],
+      alt: 'The same bowl, finished: empty, with the Longhand mark painted on the bottom.',
+      brief: 'Last frame: the same bowl, same framing, eaten. A little broth, a few herbs, and the looped L mark painted in cobalt on the bottom of the bowl.',
+      prompt: 'The same table, the same bowl in the same position, the same camera straight above and the same light as the first reference image, after the meal. ' + BOWL +
+        ' The bowl is now empty: every noodle and topping has been eaten. Only a shallow film of amber broth, two or three green herb leaves and a few drops of red chili oil are left. ' +
+        'On the white bottom of the bowl, in the centre, the looped mark from the second reference image is hand-painted in the same cobalt blue as the band, about a quarter of the bowl’s width, ' +
+        'seen clearly through the thin broth. The chopsticks rest across the right of the rim as before. The left half of the frame is empty red surface. ' + NEG,
+    })
+  );
+
   /* ───────────── STAGE 3: the scroll films ───────────── */
   var films = [
     {
@@ -285,6 +338,42 @@
         'One continuous shot, no cuts, locked-off camera. A steel ladle enters from the top and pours clear amber broth over the noodles until the bowl is nearly full. ' +
         'Then, in turn, slices of white radish and beef are laid on, a spoon of red chili oil is poured in and spreads into small floating pools, and chopped green herbs are dropped on top. ' +
         'Steam rises throughout. Slightly slowed, natural motion, constant exposure, crisp detail. No text, no logos.',
+    },
+    {
+      id: 'film-pot', kind: 'film', stage: 4, model: 'kling4_0', aspect: '16:9', name: 'pot',
+      params: { mode: 'image-to-video', duration: 5, resolution: '1080p' },
+      start: 'pot-start', end: 'pot-end', focus: 0.68, art: 'pot', bg: '#0B1236',
+      used: ['Home: forty seconds in the pot, scrubbed by scrolling'],
+      alt: 'Fresh noodles drop into boiling water, swirl, and are lifted out cooked.',
+      brief: '5 s: the skein drops into the rolling boil, the strands swirl and turn glossy, a strainer lifts them out.',
+      beats: [
+        { at: 0, text: 'Off the hands.' },
+        { at: 0.22, text: 'Into a rolling boil.' },
+        { at: 0.5, text: 'The strands open and turn glossy.' },
+        { at: 0.82, text: 'Out at forty seconds. Not forty-five.' },
+      ],
+      prompt:
+        'One continuous shot, no cuts, locked-off camera. The hands let go and the skein of fresh noodles drops into the boiling water. The hands leave the frame. ' +
+        'The strands sink, swirl and open out in the rolling boil, turning glossy and slightly translucent, steam pouring up through the warm light. ' +
+        'Then a wire-mesh strainer with a long bamboo handle comes in from the upper right and lifts the cooked noodles out, water streaming off them. ' +
+        'Natural speed, constant exposure, crisp detail. No text, no logos.',
+    },
+    {
+      id: 'film-last', kind: 'film', stage: 4, model: 'kling4_0', aspect: '16:9', name: 'last',
+      params: { mode: 'image-to-video', duration: 5, resolution: '1080p' },
+      start: 'last-start', end: 'last-end', focus: 0.62, art: 'bowl', bg: CHILI,
+      used: ['Home: the closer, the bowl emptied by scrolling'],
+      alt: 'A bowl of noodles is eaten until the mark on its bottom shows.',
+      brief: '5 s, straight down: chopsticks lift the noodles out again and again until the bowl is empty and the painted mark shows.',
+      beats: [
+        { at: 0, text: 'One bowl.' },
+        { at: 0.35, text: 'Eaten while the strands are tight.' },
+        { at: 0.8, text: 'The bottom of every bowl.' },
+      ],
+      prompt:
+        'One continuous shot, no cuts, locked-off camera looking straight down. A hand with plain dark wooden chopsticks comes in from the top of the frame and lifts noodles up and out of the frame, ' +
+        'again and again in a steady rhythm, then the beef, radish and herbs, until the bowl is empty. The broth level drops and the painted mark on the bottom of the bowl appears through the last thin broth. ' +
+        'The bowl does not move. Gentle steam at first. Natural speed, constant exposure, crisp detail. No text, no logos.',
     },
   ];
 

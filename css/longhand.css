@@ -180,7 +180,8 @@ ol, ul { padding: 0; list-style: none; }
 .slot[data-bare] .art--bowl { inset: 0; }
 .film .art--hands { inset: 16% 4% 26% 34%; }
 .film .art--bowl { inset: 14% 6% 18% 46%; }
-@media (max-width: 760px) { .film .art--hands { inset: 12% 3% 46% 3%; } .film .art--bowl { inset: 10% 12% 44% 12%; } }
+.film .art--pot { inset: 14% 6% 18% 46%; }
+@media (max-width: 760px) { .film .art--hands { inset: 12% 3% 46% 3%; } .film .art--bowl, .film .art--pot { inset: 10% 12% 44% 12%; } }
 
 /* ───────── 1. the pull (hero) ───────── */
 .pull { position: relative; height: calc(var(--len, 620) * 1svh); background: var(--cobalt); color: var(--flour); --fg: var(--flour); --btn-on: var(--ink); --mute: var(--mute-d); }
@@ -702,3 +703,50 @@ details.look dd { font-size: 14px; }
 
 /* ───────── ?sync (testing in a background tab, where transitions never advance) ───────── */
 .sync *, .sync *::before, .sync *::after { transition: none !important; animation: none !important; }
+
+/* ───────── v2 (2026-12-22): scroll and motion ───────── */
+
+/* dough stretch: --stretch is set from scroll speed in common.js */
+.h1, .h2 { transform: scale(calc(1 - var(--stretch, 0) * 0.035), calc(1 + var(--stretch, 0) * 0.16)); transform-origin: 0 var(--stretch-o, 0%); }
+
+/* steps: the next picture drops in over the last one, like strands off the hands */
+.steps__pics .slot { opacity: 1; z-index: 0; visibility: hidden; clip-path: inset(0 0 100% 0); transform: scale(1.1); transition: clip-path 820ms cubic-bezier(0.7, 0, 0.2, 1), transform 1600ms var(--ease-out), visibility 0s linear 820ms; }
+.steps__pics .slot.was-on { visibility: visible; z-index: 1; clip-path: inset(0); transform: scale(1); transition: none; }
+.steps__pics .slot.is-on { visibility: visible; z-index: 2; clip-path: inset(0); transform: scale(1); transition: clip-path 820ms cubic-bezier(0.7, 0, 0.2, 1), transform 1600ms var(--ease-out), visibility 0s; }
+.reduce .steps__pics .slot { transition: none; transform: none; }
+
+/* menu: drag angle (--da) + scroll angle (--sa), and steam over every bowl */
+.bowl__pic .slot { transform: rotate(calc(var(--da, 0rad) + var(--sa, 0deg))); }
+@media (hover: hover) and (pointer: fine) { .bowl__pic:hover .slot:not(.is-spun) { transform: rotate(calc(var(--da, 0rad) + var(--sa, 0deg) + 24deg)) scale(1.03); } }
+.bowl__pic .steam { top: 6%; width: clamp(70px, 22%, 130px); color: rgba(255, 255, 255, 0.82); z-index: 2; filter: blur(1.5px); }
+.bowl.is-out .bowl__pic .steam { display: none; }
+
+/* the pot: a clock that counts real seconds as the film plays */
+.clock { position: absolute; right: var(--pad); top: calc(var(--nav-h) + 4svh); width: clamp(120px, 11vw, 170px); aspect-ratio: 1; display: grid; place-items: center; align-content: center; text-align: center; z-index: 2; }
+.clock svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; }
+.clock circle { fill: none; stroke-width: 5; }
+.clock__track { stroke: rgba(246, 242, 233, 0.18); }
+.clock__fill { stroke: var(--wheat); stroke-dasharray: 1; stroke-dashoffset: 1; stroke-linecap: round; }
+.clock__n { font-size: clamp(44px, 4.6vw, 70px); font-weight: 900; font-stretch: 60%; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.clock__u { font-size: 9.5px; max-width: 9em; opacity: 0.8; margin-top: 4px; }
+.film--pot.is-done .clock__fill { stroke: var(--chili); }
+.film--pot.is-done .clock__n { color: var(--chili); }
+
+/* the last bowl: the closer, on chili */
+.film--last { --film-bg: var(--chili); color: var(--ink); --fg: var(--ink); --btn-on: var(--flour); }
+.film--last .film__tag, .film--last .film__beat { color: var(--ink); }
+.film--last .film__bar { background: rgba(16, 23, 55, 0.22); }
+.film--last .film__bar i { background: var(--ink); }
+.film--last .film__ticks i { background: rgba(16, 23, 55, 0.5); }
+.film--last .chap { width: min(46vw, 720px); }
+.film--last .chap .h1 { font-size: clamp(48px, 6.6vw, 120px); max-width: 9.5em; }
+.film--last .chap .btn { justify-self: start; }
+.film--last .art--bowl { inset: 12% 3% 14% 50%; }
+.film--last .seam { z-index: 5; }
+@media (max-width: 700px) {
+  .clock { top: calc(var(--nav-h) + 10px); width: 104px; }
+  .clock__n { font-size: 40px; }
+  .film--last .chap { width: auto; }
+  .film--last .art--bowl { inset: 12% 10% 46% 10%; }
+  .film--last .chap .h1 { font-size: clamp(40px, 11vw, 60px); }
+}
