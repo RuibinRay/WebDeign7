@@ -230,17 +230,35 @@
   watch();
 
   /* ───────── dough stretch ─────────
-     Scroll fast and the big headlines stretch along the scroll like a rope being pulled, then spring back. */
+     Scroll fast and the big headlines stretch along the scroll like a rope being pulled, then spring back.
+     The transform is written only to the headlines on screen (an IntersectionObserver keeps the list).
+     It was a custom property on <html>, which made the browser restyle all ~1,200 elements every
+     frame (13.7 ms of a 16.7 ms frame); written per headline it costs well under a millisecond. */
   (function () {
-    var de = document.documentElement, v = 0, s = 0, last = window.scrollY, lt = performance.now(), raf = 0, dir = 1;
+    var v = 0, s = 0, last = window.scrollY, lt = performance.now(), raf = 0, dir = 1, applied = '';
+    var live = [];
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          var i = live.indexOf(e.target);
+          if (e.isIntersecting && i < 0) { live.push(e.target); if (applied) e.target.style.transform = applied; }
+          else if (!e.isIntersecting && i >= 0) { live.splice(i, 1); e.target.style.transform = ''; }
+        });
+      }, { rootMargin: '15% 0px' });
+      $$('.h1, .h2').forEach(function (h) { io.observe(h); });
+    }
     function loop() {
       raf = 0;
       var target = reduce() || testing ? 0 : Math.min(1, Math.abs(v) / 5200);
       s += (target - s) * 0.2;
       v *= 0.86;
       if (s < 0.002 && Math.abs(v) < 8) { s = 0; v = 0; }
-      de.style.setProperty('--stretch', s.toFixed(4));
-      de.style.setProperty('--stretch-o', dir > 0 ? '0%' : '100%');
+      var tf = s ? 'scale(' + (1 - s * 0.035).toFixed(4) + ',' + (1 + s * 0.16).toFixed(4) + ')' : '';
+      if (tf !== applied) {
+        var origin = '0 ' + (dir > 0 ? '0%' : '100%');
+        for (var i = 0; i < live.length; i++) { live[i].style.transform = tf; live[i].style.transformOrigin = origin; }
+        applied = tf;
+      }
       if (s || v) raf = requestAnimationFrame(loop);
     }
     onScroll(function (y) {

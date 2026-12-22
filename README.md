@@ -36,7 +36,7 @@ Every pull doubles the strands: 1, 2, 4 … 256. That count is the hero, the men
 10. **The gauge**: a strand down the page edge as long as what you have read.
 11. **Settle and step**: shortly after scrolling stops, a pinned scene eases to its nearest resting state (a finished pull, one colour of the bowl). Left and right arrow keys step from rest to rest.
 12. **Everything round can be turned**: the 3D bowl is grabbable in the scroll scene and on the bowl pages (drag, momentum, arrow keys), and the bowls on the menu spin under the cursor. Scrolling turns them too (`--sa`, added to the drag angle `--da`), and steam rises off each one.
-13. **Dough stretch**: scroll fast and the big headlines stretch along the scroll, then spring back (`--stretch` from scroll speed, in `common.js`).
+13. **Dough stretch**: scroll fast and the big headlines stretch along the scroll, then spring back (scroll speed in `common.js`, written as a transform onto only the headlines on screen; a root CSS variable restyled the whole page every frame, 13.7 ms, now 0.13 ms).
 14. **Counted numbers**: the why-us numbers count up as they arrive; powers of two count by doubling.
 
 Desktop gets full motion by default, with a faint “Reduce motion” at the top right (and in the footer) that remembers the choice. Phones follow the system setting.
