@@ -208,6 +208,7 @@ ol, ul { padding: 0; list-style: none; }
 .chain span.is-on { opacity: 1; color: var(--wheat); }
 .chain span:last-child { text-align: right; }
 .pull__hint { position: absolute; left: 50%; bottom: 60px; translate: -50% 0; display: flex; align-items: center; gap: 10px; transition: opacity 300ms ease; }
+.pull__hint.is-off::after { animation: none; }
 .pull__hint::after { content: ''; width: 2px; height: 26px; background: currentColor; border-radius: 2px; animation: drip 1.8s var(--ease-in-out) infinite; transform-origin: 50% 0; }
 @keyframes drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1) translateY(26px); opacity: 0; } }
 .reduce .pull__hint::after { animation: none; }
@@ -242,7 +243,7 @@ ol, ul { padding: 0; list-style: none; }
 .film .slot__note { display: none; }
 .film__canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 600ms ease; }
 .film--frames.has-frame .film__canvas { opacity: 1; }
-.film--frames.has-frame .film__still { visibility: hidden; }
+.film--frames.has-frame .film__still { visibility: hidden; transition: visibility 0s linear 600ms; } /* after the canvas has faded in over it */
 .film__scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, color-mix(in srgb, var(--film-bg, var(--night)) 92%, transparent) 0%, color-mix(in srgb, var(--film-bg, var(--night)) 55%, transparent) 34%, transparent 60%), linear-gradient(0deg, color-mix(in srgb, var(--film-bg, var(--night)) 85%, transparent) 0%, transparent 28%); }
 .film--board .film__scrim { background: linear-gradient(0deg, color-mix(in srgb, var(--film-bg, var(--night)) 85%, transparent) 0%, transparent 28%); }
 .film .chap { top: 50%; bottom: auto; translate: 0 -50%; width: min(38vw, 600px); }
@@ -316,8 +317,9 @@ ol, ul { padding: 0; list-style: none; }
 .b3d__poster { position: absolute; inset: 12% 12% 14%; display: grid; place-items: center; transition: opacity 500ms ease; }
 .b3d__poster svg { width: 100%; height: 100%; }
 .b3d__view.is-3d .b3d__poster { opacity: 0; }
-.steam { position: absolute; left: 50%; top: 8%; width: clamp(90px, 9vw, 150px); translate: -50% 0; color: rgba(255, 255, 255, 0.5); pointer-events: none; transition: opacity 400ms ease; }
-.steam__w { animation: steam 3.9s ease-in-out infinite; opacity: 0; }
+.steam { position: absolute; display: block; aspect-ratio: 130 / 124; left: 50%; top: 8%; width: clamp(90px, 9vw, 150px); translate: -50% 0; color: rgba(255, 255, 255, 0.5); pointer-events: none; transition: opacity 400ms ease; }
+.steam__w { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: steam 3.9s ease-in-out infinite paused; opacity: 0; will-change: transform, opacity; }
+.is-live > .steam__w { animation-play-state: running; } /* only while on screen: UI.live() */
 @keyframes steam { 0% { opacity: 0; transform: translateY(18px); } 35% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px); } }
 .reduce .steam__w { animation: none; opacity: 0.5; }
 .b3d__hud { position: absolute; left: var(--pad); right: var(--pad); bottom: 22px; display: flex; justify-content: space-between; gap: 16px; color: var(--mute); }
@@ -717,7 +719,7 @@ details.look dd { font-size: 14px; }
 /* menu: drag angle (--da) + scroll angle (--sa), and steam over every bowl */
 .bowl__pic .slot { transform: rotate(calc(var(--da, 0rad) + var(--sa, 0deg))); }
 @media (hover: hover) and (pointer: fine) { .bowl__pic:hover .slot:not(.is-spun) { transform: rotate(calc(var(--da, 0rad) + var(--sa, 0deg) + 24deg)) scale(1.03); } }
-.bowl__pic .steam { top: 6%; width: clamp(70px, 22%, 130px); color: rgba(255, 255, 255, 0.82); z-index: 2; filter: blur(1.5px); }
+.bowl__pic .steam { top: 6%; width: clamp(70px, 22%, 130px); color: rgba(255, 255, 255, 0.82); z-index: 2; }
 .bowl.is-out .bowl__pic .steam { display: none; }
 
 /* the pot: a clock that counts real seconds as the film plays */

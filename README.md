@@ -36,10 +36,21 @@ Every pull doubles the strands: 1, 2, 4 … 256. That count is the hero, the men
 10. **The gauge**: a strand down the page edge as long as what you have read.
 11. **Settle and step**: shortly after scrolling stops, a pinned scene eases to its nearest resting state (a finished pull, one colour of the bowl). Left and right arrow keys step from rest to rest.
 12. **Everything round can be turned**: the 3D bowl is grabbable in the scroll scene and on the bowl pages (drag, momentum, arrow keys), and the bowls on the menu spin under the cursor. Scrolling turns them too (`--sa`, added to the drag angle `--da`), and steam rises off each one.
-13. **Dough stretch**: scroll fast and the big headlines stretch along the scroll, then spring back (scroll speed in `common.js`, written as a transform onto only the headlines on screen; a root CSS variable restyled the whole page every frame, 13.7 ms, now 0.13 ms).
+13. **Dough stretch**: scroll fast and the big headlines stretch along the scroll, then spring back (scroll speed in `common.js`, written as a transform onto only the headlines on screen).
 14. **Counted numbers**: the why-us numbers count up as they arrive; powers of two count by doubling.
 
 Desktop gets full motion by default, with a faint “Reduce motion” at the top right (and in the footer) that remembers the choice. Phones follow the system setting.
+
+## Keeping it smooth (2026-12-23)
+
+Measured with `node tools/scroll-profile.mjs <url>` in real Chrome on an Intel UHD laptop. Before: 4 to 7 frames a second after the hero, with one freeze of 4.3 s. After: about 60 to 100, worst freeze about 0.15 s. Same motion.
+
+- **The hero drew all 256 strands on every scroll frame, even off screen, at up to 180 ms each.** That was the main cause. The strands are now drawn by the GPU (`Strands` in `js/pull.js`, WebGL 2, the old 2D drawing as fallback), and a scene that has not moved is not drawn.
+- **Steam** animated `<path>`s, which restyled and laid out the page on every frame. Each wisp is now its own layer and pauses off screen (`UI.live`).
+- **Films** decode frames ahead of the playhead, off the main thread, and free them two screens away.
+- **The 3D bowl** compiles its shaders in the background (`prepare` in `js/src/bowl3d.src.js`) and is built while the page is still.
+- **Positions are measured once** (`UI.box`), not once per scene per frame.
+- **Photos that wipe in** (`.rv-clip`: the six steps, why us, the bowl page) never appeared for real visitors: a fully clipped element never counts as intersecting. They now reveal by position. `?sync` skips reveals, so it hid this: check reveals with real scrolling.
 
 ## Ordering by location
 

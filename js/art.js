@@ -240,10 +240,16 @@
     return '<svg class="tally" viewBox="0 0 ' + (groups * 48 - 8) + ' 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round">' + out + '</svg>';
   }
 
-  function steam(n) {
+  /* each wisp is its own <svg>, so the browser can hand its motion to the GPU. Animating <path>s inside one
+     svg restyled and laid out the page on every frame, on screen or not. `soft` bakes the blur into the strokes. */
+  function steam(n, soft) {
     var out = '';
-    for (var i = 0; i < (n || 3); i++) out += '<path class="steam__w" style="animation-delay:' + f1(-i * 1.3) + 's" d="M' + (30 + i * 34) + ' 118c-16-18 14-30 0-52s14-30 2-52"/>';
-    return '<svg class="steam" viewBox="0 0 130 124" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">' + out + '</svg>';
+    for (var i = 0; i < (n || 3); i++) {
+      var d = 'd="M' + (30 + i * 34) + ' 118c-16-18 14-30 0-52s14-30 2-52"';
+      out += '<svg class="steam__w" style="animation-delay:' + f1(-i * 1.3) + 's" viewBox="0 0 130 124" fill="none" stroke="currentColor" stroke-linecap="round">' +
+        (soft ? '<path stroke-width="10" opacity=".28" ' + d + '/><path stroke-width="7" opacity=".4" ' + d + '/><path stroke-width="4" opacity=".6" ' + d + '/>' : '<path stroke-width="5" ' + d + '/>') + '</svg>';
+    }
+    return '<span class="steam" aria-hidden="true">' + out + '</span>';
   }
 
   /* ───────────── stand-ins for photographs ───────────── */

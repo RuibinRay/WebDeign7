@@ -50,6 +50,25 @@
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(lockWords);
 
+  /* geometry: where things are on the page, measured once and kept until the layout changes.
+     Asking the browser for a position after writing a style makes it lay the page out again on the spot;
+     with a dozen scroll scenes that happened a dozen times a frame. box(el) gives page coordinates. */
+  var geoV = 0, boxes = new WeakMap(), vh = window.innerHeight, pageH = 0;
+  function box(el) {
+    var b = boxes.get(el);
+    if (b && b.v === geoV) return b;
+    var r = el.getBoundingClientRect();
+    b = { v: geoV, top: r.top + window.scrollY, height: r.height, width: r.width };
+    b.bottom = b.top + b.height;
+    boxes.set(el, b);
+    return b;
+  }
+  function remeasure() { geoV++; vh = window.innerHeight; pageH = document.documentElement.scrollHeight; }
+  remeasure();
+  window.addEventListener('resize', remeasure);
+  window.addEventListener('load', function () { remeasure(); kick(); });
+  if ('ResizeObserver' in window) new ResizeObserver(function () { remeasure(); kick(); }).observe(document.body);
+
   /* scroll: one listener, many subscribers */
   var subs = [], ticking = false;
   function frame() {
@@ -64,22 +83,22 @@
 
   /* nav: takes the tone of whatever is under it; tucks away reading down */
   var nav = $('[data-nav]'), gauge = $('[data-gauge]');
-  var lastY = 0, navTone = null, navDefault = nav ? nav.getAttribute('data-on') || 'dark' : 'dark';
+  var lastY = 0, toned = null, navTone = null, navDefault = nav ? nav.getAttribute('data-on') || 'dark' : 'dark';
   if (nav) onScroll(function (y) {
     var down = y > lastY + 4, up = y < lastY - 4;
-    if (down && y > window.innerHeight * 0.9) nav.classList.add('is-hidden');
+    if (down && y > vh * 0.9) nav.classList.add('is-hidden');
     else if (up || y < 80) nav.classList.remove('is-hidden');
     nav.classList.toggle('is-stuck', y > 120);
     lastY = y;
     var tone = navTone && navTone(y);
     if (!tone) {
-      var secs = $$('[data-tone]');
-      for (var i = secs.length - 1; i >= 0; i--) {
-        var r = secs[i].getBoundingClientRect();
-        if (r.top <= 34 && r.bottom > 34) { tone = secs[i].getAttribute('data-tone'); break; }
+      toned = toned || $$('[data-tone]');
+      for (var i = toned.length - 1; i >= 0; i--) {
+        var r = box(toned[i]);
+        if (r.top <= y + 34 && r.bottom > y + 34) { tone = toned[i].getAttribute('data-tone'); break; }
       }
     }
-    nav.setAttribute('data-on', tone || navDefault);
+    if (nav.getAttribute('data-on') !== (tone || navDefault)) nav.setAttribute('data-on', tone || navDefault);
   });
 
   /* ───────── smooth scrolling ─────────
@@ -156,7 +175,9 @@
     scrollToY(top + next * span, 0.9);
     return true;
   }
+  var movedAt = 0;
   function idle() {
+    movedAt = performance.now();
     clearTimeout(idleT);
     if (reduce() || testing) return;
     idleT = setTimeout(function () { if (!held && !$('dialog[open]')) settle(false); }, 190);
@@ -214,6 +235,7 @@
   root.addEventListener('pageshow', function (e) { if (e.persisted) setTimeout(clearMorph, 1500); });
 
   /* entrance reveals. Once each. */
+  var clips = [];
   var io = 'IntersectionObserver' in root ? new IntersectionObserver(function (es) {
     es.forEach(function (e) {
       if (!e.isIntersecting) return;
@@ -224,10 +246,24 @@
   function watch(scope) {
     $$('.rv, .pt, .rv-clip', scope).forEach(function (el) {
       if (el.classList.contains('is-in')) return;
-      if (io && !reduce() && !testing) io.observe(el); else el.classList.add('is-in');
+      if (reduce() || testing || !io) el.classList.add('is-in');
+      else if (el.classList.contains('rv-clip')) { if (clips.indexOf(el) < 0) clips.push(el); }
+      else io.observe(el);
     });
   }
+  /* pictures that wipe in start fully clipped, and a fully clipped element never counts as "intersecting":
+     an observer would wait for ever, and so would the lazy images inside. These go by position instead. */
+  onScroll(function (y) {
+    clips = clips.filter(function (el) {
+      var top = box(el).top - y;
+      if (top < vh * 2) $$('img[loading="lazy"]', el).forEach(function (i) { i.loading = 'eager'; });
+      if (top > vh * 0.86) return true;
+      el.classList.add('is-in');
+      return false;
+    });
+  });
   watch();
+  kick();
 
   /* ───────── dough stretch ─────────
      Scroll fast and the big headlines stretch along the scroll like a rope being pulled, then spring back.
@@ -263,7 +299,7 @@
     }
     onScroll(function (y) {
       var now = performance.now(), dt = Math.max(8, now - lt), d = y - last;
-      if (Math.abs(d) > 0.5 && Math.abs(d) < window.innerHeight * 3) { v = v * 0.5 + (d / dt) * 500; dir = d > 0 ? 1 : -1; }
+      if (Math.abs(d) > 0.5 && Math.abs(d) < vh * 3) { v = v * 0.5 + (d / dt) * 500; dir = d > 0 ? 1 : -1; }
       last = y; lt = now;
       if (!raf && (v || s)) raf = requestAnimationFrame(loop);
     });
@@ -279,10 +315,10 @@
     function size() { w = el.clientWidth || 1; svg.setAttribute('viewBox', '0 0 ' + w + ' 150'); }
     size();
     root.addEventListener('resize', size);
-    onScroll(function () {
-      var r = el.getBoundingClientRect(), vh = window.innerHeight;
-      if (r.top > vh + 60 || r.bottom < -60) return;
-      var t = clamp(1 - r.top / vh, 0, 1), sag = lerp(128, 7, ART.smooth(0.04, 0.8, t));
+    onScroll(function (y) {
+      var r = box(el), top = r.top - y;
+      if (top > vh + 60 || r.bottom - y < -60) return;
+      var t = clamp(1 - top / vh, 0, 1), sag = lerp(128, 7, ART.smooth(0.04, 0.8, t));
       for (var i = 0; i < N; i++) {
         var m = sag * (0.3 + 0.7 * (i / (N - 1))) * 1.333 + i * 2.2;
         var dd = 'M-30 0C' + (w * 0.3).toFixed(1) + ' ' + m.toFixed(1) + ' ' + (w * 0.7).toFixed(1) + ' ' + m.toFixed(1) + ' ' + (w + 30) + ' 0';
@@ -297,14 +333,18 @@
     var wave = 'M5 0';
     for (var gi = 0; gi < 40; gi++) wave += 'q' + (gi % 2 ? -4 : 4) + ' 12.5 0 25';
     gauge.innerHTML = '<svg viewBox="0 0 10 1000" preserveAspectRatio="none"><path d="' + wave + '" pathLength="1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" vector-effect="non-scaling-stroke" stroke-dasharray="1" stroke-dashoffset="1"/></svg><i></i>';
-    var gp = $('path', gauge), gd = $('i', gauge);
+    var gp = $('path', gauge), gd = $('i', gauge), gTone = null;
     onScroll(function (y) {
-      var max = document.documentElement.scrollHeight - window.innerHeight, p = max > 0 ? clamp(y / max, 0, 1) : 0;
+      var max = pageH - vh, p = max > 0 ? clamp(y / max, 0, 1) : 0, tone = nav && nav.getAttribute('data-on') === 'light' ? '#B92D0A' : '#F0D48A';
       gp.style.strokeDashoffset = (1 - p).toFixed(4);
-      gd.style.top = (p * 100).toFixed(2) + '%';
-      gauge.style.color = nav && nav.getAttribute('data-on') === 'light' ? '#B92D0A' : '#F0D48A';
+      gd.style.transform = 'translate3d(0,' + (p * box(gauge).height).toFixed(1) + 'px,0)';
+      if (tone !== gTone) gauge.style.color = gTone = tone;
     });
   }
+
+  /* loops that never end (steam) run only while they can be seen */
+  var liveIo = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('is-live', e.isIntersecting); }); }) : null;
+  function live(els) { els.forEach(function (el) { if (liveIo) liveIo.observe(el); else el.classList.add('is-live'); }); }
 
   /* toast */
   var toastEl = $('[data-toast]'), toastT;
@@ -604,7 +644,7 @@
   $$('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
   root.LH_UI = {
-    $$: $$, $: $, esc: esc, onScroll: onScroll, toast: toast, watch: watch, reduce: reduce, kick: kick, clamp: clamp, lerp: lerp,
+    $$: $$, $: $, esc: esc, onScroll: onScroll, live: live, box: box, vh: function () { return vh; }, lastScroll: function () { return movedAt; }, toast: toast, watch: watch, reduce: reduce, kick: kick, clamp: clamp, lerp: lerp,
     goTo: goTo, testing: testing, money: money, lockWords: lockWords,
     rests: function (sec, at) { rests.push({ sec: sec, at: at.slice().sort(function (a, b) { return a - b; }) }); },
     settle: function () { return settle(true); }, step: step,

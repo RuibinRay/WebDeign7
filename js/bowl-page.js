@@ -106,11 +106,12 @@
     s.onload = function () {
       if (!root.LH3D || !root.LH3D.supported()) { view.classList.add('is-off'); return; }
       try {
-        viewer = root.LH3D.create(canvas, { bowl: bowl, pull: cfg.pull, mode: 'viewer', view: 'top', still: UI.reduce() || UI.testing, fill: 0.82 });
+        var shown = function () {
+          view.classList.add('is-3d');
+          setTimeout(function () { viewer.setView('turn'); if (!UI.reduce() && !UI.testing) viewer.spin(true); if (UI.testing) viewer.settle(); }, UI.reduce() || UI.testing ? 0 : 700);
+        };
+        viewer = root.LH3D.create(canvas, { now: UI.testing, onReady: shown, bowl: bowl, pull: cfg.pull, mode: 'viewer', view: 'top', still: UI.reduce() || UI.testing, fill: 0.82 });
         root.LH_VIEWER = viewer;
-        viewer.settle();
-        view.classList.add('is-3d');
-        setTimeout(function () { viewer.setView('turn'); if (!UI.reduce() && !UI.testing) viewer.spin(true); if (UI.testing) viewer.settle(); }, UI.reduce() || UI.testing ? 0 : 700);
       } catch (e) { view.classList.add('is-off'); }
     };
     s.onerror = function () { view.classList.add('is-off'); };

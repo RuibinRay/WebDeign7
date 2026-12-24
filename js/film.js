@@ -59,8 +59,14 @@
         : 'Film pending · ' + meta.id + ' · ' + dur + ' s' + (missing.length ? '<span class="film__tag-x"> · frames ' + missing.join(' + ') + ' pending</span>' : '');
     }
 
-    /* frames: load coarse first so scrubbing works early, then fill in */
-    var imgs = [], loaded = [], started = false;
+    var p = 0, q = 0;
+    /* frames. The files are fetched coarse first, so scrubbing works early, and kept compressed. A frame is
+       decoded into a bitmap off the main thread, before it is needed: every eighth one, plus a window around
+       the playhead. Drawing a plain <img> made the browser decode it in the middle of the scroll frame.
+       Bitmaps are big (about 6 MB each), so the film lets them go when it is two screens away. */
+    var files = [], bmps = [], busy = {}, decoding = 0, started = false, near = false;
+    var AHEAD = 9, KEEP = 8, direct = root.location.protocol === 'file:' || !root.createImageBitmap || !root.fetch;
+    function url(i) { return 'assets/film/' + name + '/' + set + '/' + String(i + 1).padStart(4, '0') + '.webp'; }
     function load() {
       if (started || !count) return;
       started = true;
@@ -70,22 +76,61 @@
       });
       if (!seen[count - 1]) order.push(count - 1);
       var next = 0, active = 0;
+      function got(i, file) { active--; if (file) { files[i] = file; decode(); } pump(); }
       function pump() {
-        while (active < 6 && next < order.length) {
-          var i = order[next++], im = new Image();
+        while (active < 6 && next < order.length) (function (i) {
           active++;
-          im.decoding = 'async';
-          im.onload = (function (i, im) { return function () { loaded[i] = 1; imgs[i] = im; active--; pump(); draw(true); }; })(i, im);
-          im.onerror = function () { active--; pump(); };
-          im.src = 'assets/film/' + name + '/' + set + '/' + String(i + 1).padStart(4, '0') + '.webp';
-        }
+          if (direct) {
+            var im = new Image();
+            im.onload = function () { got(i, im); };
+            im.onerror = function () { got(i); };
+            im.src = url(i);
+          } else fetch(url(i)).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { got(i, b); }, function () { got(i); });
+        })(order[next++]);
       }
       pump();
     }
+    function wanted(i, at) { return i % KEEP === 0 || i === count - 1 || Math.abs(i - at) <= AHEAD; }
+    function decode() {
+      if (!near) return;
+      var at = Math.round(p * (count - 1));
+      while (decoding < 3) {
+        var best = -1, score = 1e9;
+        for (var i = 0; i < count; i++) {
+          if (!files[i] || bmps[i] || busy[i] || !wanted(i, at)) continue;
+          var d = Math.abs(i - at);
+          if (d < score) { score = d; best = i; }
+        }
+        if (best < 0) return;
+        if (direct) { bmps[best] = files[best]; draw(true); continue; }
+        (function (i) {
+          busy[i] = 1; decoding++;
+          createImageBitmap(files[i]).then(function (b) {
+            busy[i] = 0; decoding--;
+            if (!near) { b.close(); return; }
+            bmps[i] = b;
+            draw(false); decode();
+          }, function () { decoding--; files[i] = null; decode(); });
+        })(best);
+      }
+    }
+    function trim(all) {
+      if (direct) return;
+      var at = Math.round(p * (count - 1));
+      for (var i = 0; i < count; i++) if (bmps[i] && i !== shown && (all || !wanted(i, at))) { spare.push(bmps[i]); bmps[i] = null; }
+      if (spare.length && !freeing) { freeing = true; (root.requestIdleCallback || setTimeout)(free); }
+    }
+    /* handing a bitmap back takes a few milliseconds: one at a time, when the browser is idle */
+    var spare = [], freeing = false;
+    function free() {
+      var b = spare.pop();
+      if (b) b.close();
+      if (spare.length) (root.requestIdleCallback || setTimeout)(free, { timeout: 400 }); else freeing = false;
+    }
     function nearest(i) {
       for (var d = 0; d < count; d++) {
-        if (loaded[i - d]) return i - d;
-        if (loaded[i + d]) return i + d;
+        if (bmps[i - d]) return i - d;
+        if (bmps[i + d]) return i + d;
       }
       return -1;
     }
@@ -93,6 +138,9 @@
     var W = 0, H = 0, shown = -1;
     function size() {
       var r = stage.getBoundingClientRect(), dpr = Math.min(root.devicePixelRatio || 1, 2);
+      /* no canvas pixels beyond what the film has: the frames are 1600 px wide (d) or 720 px (m) */
+      var fw = set === 'm' ? 720 : 1600, fh = set === 'm' ? 1280 : 904;
+      dpr = Math.min(dpr, Math.max(1, fitPhone ? fw / (r.width * fitZoom) : 1 / Math.max(r.width / fw, r.height / fh)));
       W = Math.round(r.width * dpr); H = Math.round(r.height * dpr);
       if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; shown = -1; }
     }
@@ -100,10 +148,10 @@
       if (tier !== 'frames') return;
       var i = nearest(Math.round(q * (count - 1)));
       if (i < 0 || (i === shown && !force)) return;
-      var im = imgs[i];
+      var im = bmps[i], iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
       if (fitPhone) {
         /* data-fit-zoom / data-fit-x: how wide to draw the frame and which point of it (0–1 across) to centre */
-        var fw = W * fitZoom, fh = im.naturalHeight * (fw / im.naturalWidth), fy = Math.round(H * 0.42 - fh / 2);
+        var fw = W * fitZoom, fh = ih * (fw / iw), fy = Math.round(H * 0.42 - fh / 2);
         ctx.fillStyle = filmBg;
         ctx.fillRect(0, 0, W, H);
         ctx.drawImage(im, fitX == null ? (W - fw) * 0.55 : W / 2 - fw * fitX, fy, fw, fh);
@@ -112,8 +160,8 @@
         fade(fy + fh * 0.78, fy + fh + 1);
         fade(fy + fh * 0.3, fy - 1);
       } else {
-        var s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
-        var w = im.naturalWidth * s, h = im.naturalHeight * s;
+        var s = Math.max(W / iw, H / ih);
+        var w = iw * s, h = ih * s;
         ctx.drawImage(im, (W - w) * focus, (H - h) / 2, w, h);
       }
       shown = i;
@@ -121,11 +169,15 @@
     }
 
     /* progress */
-    var p = 0, q = 0, raf = 0, last = 0;
-    function measure() {
-      var r = sec.getBoundingClientRect(), span = sec.offsetHeight - root.innerHeight;
-      p = span > 0 ? clamp(-r.top / span, 0, 1) : 0;
-      if (r.top < root.innerHeight * 2 && r.bottom > -root.innerHeight) load();
+    var raf = 0, last = 0, painted = false;
+    function measure(y) {
+      if (typeof y !== 'number') y = root.scrollY;
+      var b = UI.box(sec), vh = UI.vh(), span = b.height - vh, top = b.top - y;
+      p = span > 0 ? clamp(-top / span, 0, 1) : 0;
+      var close = top < vh * 2 && b.bottom - y > -vh;
+      if (close !== near) { near = close; if (near) { load(); shown = -1; } else trim(true); }
+      if (near && count) { trim(false); decode(); }
+      if (p === q && painted && (shown >= 0 || !near || !count)) return; /* parked off screen: nothing to paint */
       if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
     }
     function step(now) {
@@ -138,6 +190,7 @@
       if (q !== p) raf = requestAnimationFrame(step);
     }
     function paint() {
+      painted = true;
       draw(false);
       if (tier !== 'frames') {
         var x = smooth((q - 0.28) / 0.5);

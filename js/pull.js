@@ -34,15 +34,111 @@
     return { phase: 'part', k: PULLS, pulls: PULLS, strands: MAXN, t: (p - T.part) / (1 - T.part) };
   }
 
+  /* ───────── the strands, on the GPU ─────────
+     Stroking 256 long curves as one 2D path took up to 180 ms a frame on an integrated graphics chip.
+     Here every strand is one instance of a thin strip, and the vertex shader works out the same curves the
+     2D code describes (sOf, skeinPoint, the curtain), so a frame costs well under a millisecond of script
+     and the picture is the same. The word, the rope and the hands stay in the 2D canvas above it.
+     Without WebGL 2, or if the context is lost, create() falls back to the 2D drawing. */
+  function Strands(front, noise) {
+    var cv = document.createElement('canvas');
+    cv.className = front.className;
+    cv.setAttribute('aria-hidden', 'true');
+    var gl = cv.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'high-performance' });
+    if (!gl) return null;
+    var SEG = 30;
+    var VS = '#version 300 es\nprecision highp float;\n' +
+      'layout(location=0) in vec2 a;layout(location=1) in vec3 nz;' +
+      'uniform vec2 res;uniform vec4 A;uniform vec4 B;uniform vec4 C;uniform vec3 cur;uniform float hair;uniform float dpr;' +
+      /* A: n, split, hy, spread   B: x0, x1, off, sag   C: hw, half width, strands in the curtain, -   cur: curtain on, ec, open */
+      'out float d;flat out float hf;const float PI2=6.283;' +
+      'float eio(float t){t=clamp(t,0.,1.);return t<.5?4.*t*t*t:1.-pow(-2.*t+2.,3.)/2.;}' +
+      'float ss(float t){t=clamp(t,0.,1.);return t*t*(3.-2.*t);}' +
+      'float sOf(float j){if(A.x<1.5)return .5;return mix((floor(j/2.)+.5)/(A.x/2.),(j+.5)/A.x,A.y);}' +
+      'vec2 P(float u,float s,float j){float y0=A.z+(s-.5)*2.*A.w,m=(B.w+s*2.*C.x)*1.333,v=1.-u;' +
+      'vec2 p=vec2(v*v*v*B.x+3.*v*v*u*(B.x+B.z)+3.*v*u*u*(B.y-B.z)+u*u*u*B.y,y0+3.*v*u*m);' +
+      'if(cur.x>.5){float t=j/(C.z-1.),e=eio(cur.y*1.5-.5*t),xj=res.x*(j+.5)/C.z,len=res.y*(.8+.2*nz.x);' +
+      'float g=xj<res.x/2.?res.x*(.015+.05*nz.z):res.x*(.985-.05*nz.z);' +
+      'vec2 c=vec2(xj+sin(u*5.+nz.y*PI2)*7.*u+(g-xj)*cur.z*ss(u*1.5),-12.+u*len);p=mix(p,c,e);}return p;}' +
+      'void main(){float j=float(gl_InstanceID),s;if(hair>.5){j=2.+4.*j;s=(sOf(j)+sOf(j-1.))/2.;}else s=sOf(j);' +
+      'float u=a.x,h=.004;vec2 p=P(u,s,j),q=P(min(u+h,1.),s,j)-P(max(u-h,0.),s,j);' +
+      'vec2 nrm=normalize(vec2(-q.y,q.x)+vec2(1e-6));float ext=C.y+1./dpr;p+=nrm*a.y*ext;d=a.y*ext;hf=C.y;' +
+      'gl_Position=vec4(p.x/res.x*2.-1.,1.-p.y/res.y*2.,0.,1.);}';
+    var FS = '#version 300 es\nprecision highp float;in float d;flat in float hf;uniform vec4 col;uniform float dpr;out vec4 o;' +
+      'void main(){o=col*clamp((hf-abs(d))*dpr+.5,0.,1.);}';
+    var sh = function (type, src) { var x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); gl.attachShader(prog, x); };
+    var prog = gl.createProgram();
+    sh(gl.VERTEX_SHADER, VS); sh(gl.FRAGMENT_SHADER, FS);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    gl.useProgram(prog);
+    var strip = new Float32Array((SEG + 1) * 4), i;
+    for (i = 0; i <= SEG; i++) { strip[i * 4] = strip[i * 4 + 2] = i / SEG; strip[i * 4 + 1] = -1; strip[i * 4 + 3] = 1; }
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, strip, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    var nz = new Float32Array(noise.length * 3);
+    noise.forEach(function (n, k) { nz[k * 3] = n[0]; nz[k * 3 + 1] = n[1]; nz[k * 3 + 2] = n[2]; });
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, nz, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(1, 1);
+    var U = {};
+    ['res', 'A', 'B', 'C', 'cur', 'hair', 'col', 'dpr'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+    gl.enable(gl.BLEND);
+    var W = 0, H = 0, dpr = 1, lost = false, shown = false;
+    cv.addEventListener('webglcontextlost', function () { lost = true; cv.style.display = 'none'; });
+    front.parentNode.insertBefore(cv, front);
+    /* one pass over the strands. `union`: overlapping edges must not add up, so they blend with MAX. */
+    function pass(S, count, half, rgb, alpha, union, hair) {
+      gl.blendEquation(union ? gl.MAX : gl.FUNC_ADD);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform4f(U.C, S.hw, half, MAXN, 0);
+      gl.uniform1f(U.hair, hair ? 1 : 0);
+      gl.uniform4f(U.col, rgb[0] * alpha, rgb[1] * alpha, rgb[2] * alpha, alpha);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEG + 1) * 2, count);
+    }
+    return {
+      ok: function () { return !lost; },
+      size: function (w, h, r) { W = w; H = h; dpr = r; cv.width = Math.round(w * r); cv.height = Math.round(h * r); },
+      clear: function () { if (!shown || lost) return; shown = false; gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); },
+      draw: function (S, hy, cur, col) {
+        shown = true;
+        gl.viewport(0, 0, cv.width, cv.height);
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform2f(U.res, W, H); gl.uniform1f(U.dpr, dpr);
+        gl.uniform4f(U.A, S.n, S.split, hy, S.spread);
+        gl.uniform4f(U.B, S.x0, S.x1, S.off, S.sag);
+        gl.uniform3f(U.cur, cur ? 1 : 0, cur ? cur[0] : 0, cur ? cur[1] : 0);
+        if (cur) {
+          pass(S, MAXN, (S.th + 1.4) / 2, col.edge, col.edge[3] * 0.5, true);
+          pass(S, MAXN, Math.max(1.2, S.th) / 2, col.body, 1);
+          return;
+        }
+        var fine = fineOf(S);
+        if (fine < 1) pass(S, S.n, (S.th + Math.min(4, S.th * 0.45 + 1.2)) / 2, col.edge, col.edge[3] * (1 - fine), true);
+        pass(S, S.n, (Math.max(1.1, S.th) + fine * 0.8) / 2, col.body, 1);
+        if (fine > 0) pass(S, Math.floor((S.n - 2 + 3) / 4), 0.45, col.edge, col.edge[3] * 0.55 * fine, false, true);
+      },
+    };
+  }
+  /* past 128 strands the gaps are thinner than a pixel */
+  function fineOf(S) { return S.th < 2 ? 1 : S.th < 2.6 ? (2.6 - S.th) / 0.6 : 0; }
+  function rgba(c) {
+    if (c[0] === '#') return [1, 3, 5].map(function (i) { return parseInt(c.substr(i, 2), 16) / 255; }).concat(1);
+    var m = c.match(/[\d.]+/g).map(Number);
+    return [m[0] / 255, m[1] / 255, m[2] / 255, m.length > 3 ? m[3] : 1];
+  }
+
   function create(canvas, opts) {
     opts = opts || {};
     var ctx = canvas.getContext('2d');
     var word = ART.word, pts = ART.resample(word.raw, 900), NP = pts.length;
-    var W = 0, H = 0, dpr = 1, p = 0, wrote = 1, G = null, safe = null;
+    var W = 0, H = 0, dpr = 1, p = 0, wrote = 1, G = null, safe = null, drawn = false;
     var R = ART.rng(256), noise = [];
     for (var i = 0; i < MAXN; i++) noise.push([R(), R(), R()]);
     var COL = { body: opts.body || '#F0D48A', hi: opts.hi || '#FBEFC4', edge: opts.edge || 'rgba(9, 15, 48, 0.42)', hand: opts.hand || '#F6F2E9', ring: opts.ring || '#131F5E' };
-    var M = 18, tmpA = new Float32Array((M + 1) * 2);
+    var M = 18, GCOL = { body: rgba(COL.body), edge: rgba(COL.edge) };
+    var gpu = null;
+    try { gpu = opts.gpu === false ? null : Strands(canvas, noise); } catch (e) { gpu = null; }
+    var onGpu = function () { return gpu && gpu.ok(); };
 
     function size() {
       var r = canvas.getBoundingClientRect();
@@ -50,6 +146,7 @@
       W = Math.max(1, r.width); H = Math.max(1, r.height);
       var cw = Math.round(W * dpr), ch = Math.round(H * dpr);
       if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+      if (gpu) gpu.size(W, H, dpr);
       var phone = W < 720;
       /* the word sits in the free band between the nav and the hero copy (fit() is told where that is) */
       var top = safe ? safe[0] : H * 0.1, bottom = safe ? safe[1] : H * (phone ? 0.42 : 0.5);
@@ -128,6 +225,7 @@
       return lerp(sOld, sNew, S.split);
     }
     function drawSkein(S) {
+      if (onGpu()) { gpu.draw(S, G.hy, null, GCOL); return; }
       /* one path for every strand: the dark edge goes down first, then the bodies, so strands that
          touch read as one mass of dough and strands with a gap between them read as separate */
       var n = S.n;
@@ -139,7 +237,7 @@
       }
       /* past 128 strands the gaps are thinner than a pixel: skip the per-strand edge (it turns to moiré),
          draw the mass, and rule a hairline between every fourth strand instead */
-      var fine = S.th < 2 ? 1 : S.th < 2.6 ? (2.6 - S.th) / 0.6 : 0;
+      var fine = fineOf(S);
       if (fine < 1) { ctx.globalAlpha = 1 - fine; ctx.lineWidth = S.th + Math.min(4, S.th * 0.45 + 1.2); ctx.strokeStyle = COL.edge; ctx.stroke(); ctx.globalAlpha = 1; }
       ctx.lineWidth = Math.max(1.1, S.th) + fine * 0.8; ctx.strokeStyle = COL.body; ctx.stroke();
       if (fine > 0) {
@@ -161,6 +259,7 @@
     /* 0.8 → 1: thrown across the screen as a curtain, which then parts */
     function drawCurtain(ec, ep) {
       var S = skein(PULLS, 1), pt = [0, 0], open = easeIO(ep);
+      if (onGpu()) { gpu.draw(S, G.hy, [ec, open], GCOL); hands(S.x0, S.x1, G.hy, 1 - clamp(ec * 3, 0, 1)); return; }
       ctx.beginPath();
       for (var j = 0; j < MAXN; j++) {
         var nz = noise[j], e = easeIO(clamp(ec * 1.5 - 0.5 * (j / (MAXN - 1)), 0, 1));
@@ -187,6 +286,7 @@
       ctx.clearRect(0, 0, W, H);
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       var st = state(p);
+      if (gpu && (st.phase === 'word' || st.phase === 'rope')) gpu.clear();
       if (st.phase === 'word') drawWord(0);
       else if (st.phase === 'rope') drawWord(st.t);
       else if (st.phase === 'pull' || st.phase === 'hold') {
@@ -199,7 +299,8 @@
 
     size();
     return {
-      set: function (v) { p = clamp(v, 0, 1); draw(); },
+      set: function (v) { v = clamp(v, 0, 1); if (v === p && drawn) return; p = v; drawn = true; draw(); },
+      gpu: function () { return !!onGpu(); },
       write: function (v) { wrote = clamp(v, 0, 1); if (p < T.rest) draw(); },
       resize: function () { size(); draw(); },
       /* the vertical band (in stage pixels) the resting word may use */

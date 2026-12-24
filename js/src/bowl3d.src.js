@@ -14,13 +14,15 @@
  *   v.setView('turn' | 'side' | 'top' | 'lift' | 'apart')
  *   v.setPull(4..8)       re-pull the noodles
  *   v.setBowl(bowl, pull) another bowl from the menu
+ *   opts.onReady()        called after the first frame. The shaders compile in the background before it
+ *                         (they used to block the page for about a second); snapshot mode builds at once
  *   v.snapshot()          a PNG data URL of the current frame (refs.html)
  */
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, LatheGeometry, CircleGeometry, CylinderGeometry, SphereGeometry, BoxGeometry,
   TorusGeometry, TubeGeometry, PlaneGeometry, CatmullRomCurve3, SplineCurve, Vector2, Vector3, MeshStandardMaterial, MeshPhysicalMaterial,
   MeshBasicMaterial, CanvasTexture, DirectionalLight, HemisphereLight, PMREMGenerator, ACESFilmicToneMapping, SRGBColorSpace,
-  RepeatWrapping, Color, MathUtils,
+  RepeatWrapping, Color, MathUtils, WebGLRenderTarget, HalfFloatType, LinearSRGBColorSpace, NoToneMapping,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -261,7 +263,6 @@ export function create(canvas, opts) {
 
   const scene = new Scene();
   if (opts.bg) scene.background = new Color(opts.bg);
-  scene.environment = new PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.55;
   scene.add(new HemisphereLight(0xffffff, 0x1b2550, 0.35));
   const key = new DirectionalLight(0xfff1dc, 2.0); key.position.set(3.5, 7, 4.5); scene.add(key);
@@ -420,11 +421,60 @@ export function create(canvas, opts) {
     last = now;
     if (idleSpin && !drag) tgt.ry += dt * 0.22;
     const moving = apply(1 - Math.exp(-dt * 6));
+    if (!prepared) return;
     renderer.render(scene, camera);
     if (visible && (moving || idleSpin || drag)) raf = requestAnimationFrame(tick);
   }
   const wake = () => { if (!raf && visible) { last = performance.now(); raf = requestAnimationFrame(tick); } };
   function dirty() { wake(); }
+
+  /* getting ready. Asking a shader for its uniforms waits until the driver has compiled it, so every shader is
+     handed over first, polled until it is done, and only then used. `prepared` holds back all drawing until then. */
+  let prepared = false, dead = false, room = null, pmrem = null;
+  function light() { if (!scene.environment) scene.environment = (pmrem || new PMREMGenerator(renderer)).fromScene(room || new RoomEnvironment(), 0.04).texture; }
+  function finish() {
+    if (prepared || dead) return;
+    light();
+    prepared = true;
+    apply(1);
+    renderer.render(scene, camera);
+    wake();
+    if (opts.onReady) opts.onReady();
+  }
+  async function prepare() {
+    const pause = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 250 }) : setTimeout(r, 30)));
+    try {
+      renderer.debug.checkShaderErrors = false;
+      /* the room that lights the bowl is drawn into a linear half-float cube, without tone mapping: compile it for that */
+      room = new RoomEnvironment();
+      const rt = new WebGLRenderTarget(4, 4, { type: HalfFloatType, colorSpace: LinearSRGBColorSpace, depthBuffer: true });
+      const tone = renderer.toneMapping;
+      renderer.toneMapping = NoToneMapping;
+      renderer.setRenderTarget(rt);
+      const cam = new PerspectiveCamera(90, 1, 0.1, 100);
+      /* the two filter shaders are private to PMREMGenerator and made on first use: let it run once with
+         drawing switched off, then compile what it made */
+      const gen = new PMREMGenerator(renderer), draw = renderer.render, filters = new Scene();
+      renderer.render = () => {};
+      try { gen.fromScene(room, 0.04).dispose(); } finally { renderer.render = draw; }
+      [gen._ggxMaterial, gen._blurMaterial].forEach((m) => { if (m) filters.add(new Mesh(new PlaneGeometry(1, 1), m)); });
+      pmrem = gen;
+      renderer.setRenderTarget(rt);
+      const warm = Promise.all([renderer.compileAsync(room, cam), renderer.compileAsync(filters, cam)]);
+      renderer.setRenderTarget(null);
+      renderer.toneMapping = tone;
+      await warm; await pause();
+      if (prepared || dead) return;
+      light();
+      rt.dispose();
+      await pause();
+      if (prepared || dead) return;
+      apply(1);
+      await renderer.compileAsync(scene, camera);
+      await pause();
+    } catch (e) { /* no async compile: finish() still builds it the plain way */ }
+    finish();
+  }
 
   const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) wake(); });
   io.observe(canvas);
@@ -466,9 +516,8 @@ export function create(canvas, opts) {
 
   resize();
   build();
-  /* a canvas that only draws inside an animation loop is blank in a hidden tab: draw once now */
-  apply(1);
-  renderer.render(scene, camera);
+  /* a canvas that only draws inside an animation loop is blank in a hidden tab: finish() draws once itself */
+  if (opts.snapshot || opts.now) finish(); else prepare();
 
   return {
     setProgress(p) {
@@ -492,9 +541,9 @@ export function create(canvas, opts) {
     setBowl(b, n) { bowl = b; pull = n || b.pull; build(); },
     spin(on) { idleSpin = on; wake(); },
     /* jump straight to the target and draw now (tests, snapshots, reduced motion) */
-    settle() { apply(1); apply(1); renderer.render(scene, camera); },
-    snapshot() { apply(1); apply(1); renderer.render(scene, camera); return canvas.toDataURL('image/png'); },
-    dispose() { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); clear(); renderer.dispose(); },
+    settle() { finish(); apply(1); apply(1); renderer.render(scene, camera); },
+    snapshot() { finish(); apply(1); apply(1); renderer.render(scene, camera); return canvas.toDataURL('image/png'); },
+    dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); clear(); renderer.dispose(); },
   };
 }
 
