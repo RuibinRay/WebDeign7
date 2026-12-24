@@ -131,7 +131,7 @@
     opts = opts || {};
     var ctx = canvas.getContext('2d');
     var word = ART.word, pts = ART.resample(word.raw, 900), NP = pts.length;
-    var W = 0, H = 0, dpr = 1, p = 0, wrote = 1, G = null, safe = null, drawn = false;
+    var W = 0, H = 0, dpr = 1, p = 0, wrote = 1, G = null, safe = null, drawn = false, hidden = false;
     var R = ART.rng(256), noise = [];
     for (var i = 0; i < MAXN; i++) noise.push([R(), R(), R()]);
     var COL = { body: opts.body || '#F0D48A', hi: opts.hi || '#FBEFC4', edge: opts.edge || 'rgba(9, 15, 48, 0.42)', hand: opts.hand || '#F6F2E9', ring: opts.ring || '#131F5E' };
@@ -282,10 +282,15 @@
 
     function draw() {
       if (!G) size();
+      var st = state(p);
+      /* once the hands have let go of the curtain the 2D layer is empty: hide it, so the browser does not
+         blend a second full-screen layer for nothing */
+      var bare = !!onGpu() && (st.phase === 'part' || (st.phase === 'curtain' && st.t * 3 >= 1));
+      if (bare !== hidden) { hidden = bare; canvas.style.visibility = bare ? 'hidden' : ''; }
+      if (bare) { drawCurtain(st.phase === 'part' ? 1 : st.t, st.phase === 'part' ? st.t : 0); return; }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      var st = state(p);
       if (gpu && (st.phase === 'word' || st.phase === 'rope')) gpu.clear();
       if (st.phase === 'word') drawWord(0);
       else if (st.phase === 'rope') drawWord(st.t);
